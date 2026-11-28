@@ -1,0 +1,17 @@
+{
+  "nameAr": "المعهد العالي للقضاء والمهن القضائية",
+  "nameFr": "INSTITUT SUPERIEUR DE LA MAGISTRATURE ET DES METIERS DE LA JUSTICE",
+  "portalName": "بوابة دروس كتاب الضبط",
+  "program": "كتاب الضبط",
+  "currentSemesterId": "semester-1",
+  "semesters": [
+    { "id": "semester-1", "title": "الفصل الأول", "data": "data/semesters/semester-1.json" }
+  ],
+  "logo": {
+    "full": "assets/institute/logo/institute-logo-640.webp",
+    "fullHiRes": "assets/institute/logo/institute-logo-full.webp",
+    "emblem": "assets/institute/logo/institute-emblem-256.webp",
+    "original": "assets/institute/logo/original/institute-logo-original.jpg",
+    "note": "الشعار المقدّم من مالك المشروع كما هو؛ لم يُعاد تصميمه ولم يُوثَّق بصورة مستقلة."
+  }
+}

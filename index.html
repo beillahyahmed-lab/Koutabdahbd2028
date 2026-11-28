@@ -363,6 +363,19 @@ footer .gold{color:var(--gold-2)}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ---------- بوابة المعهد العالي للقضاء (إضافة) ---------- */
+.inst-portal{padding:40px 0 8px}
+.inst-card{display:grid;grid-template-columns:120px 1fr auto;gap:24px;align-items:center;background:linear-gradient(135deg,#1f5a4a,#17463a);color:#fff;border-radius:22px;padding:24px 28px;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.12)}
+.inst-card .logo{background:#fff;border-radius:16px;padding:8px}
+.inst-card .logo img{display:block;width:100%;height:auto}
+.inst-card .eyebrow{color:#e8d8a8}
+.inst-card h2{color:#fff;margin:0 0 .2em;font-size:clamp(1.3rem,3vw,1.8rem)}
+.inst-card p{margin:0;color:#dcece4}
+.inst-card .inst-name{font-weight:700;color:#fff;margin-bottom:.3em}
+.inst-card .btn-light{background:#fff;color:#1f5a4a;border-color:#fff}
+.inst-card .btn-light:hover{background:#e7f1ec}
+@media (max-width:720px){.inst-card{grid-template-columns:1fr;text-align:center;justify-items:center;padding:22px 18px}.inst-card .logo{width:110px}}
 </style>
 </head>
 <body>
@@ -399,6 +412,7 @@ footer .gold{color:var(--gold-2)}
       <a href="#sections">الأقسام</a>
       <a href="#path">المسار الدراسي</a>
       <a href="#library">المكتبة القانونية</a>
+      <a href="portal/index.html">بوابة المعهد</a>
       <a href="#about">عن الأرشيف</a>
       <button class="btn btn-green" data-open="modalContent">+ إضافة محتوى</button>
     </nav>
@@ -453,6 +467,22 @@ footer .gold{color:var(--gold-2)}
       <div class="stat"><span class="num">04</span><span class="lbl">فصول قابلة للتوسعة</span></div>
       <div class="stat"><span class="num">13</span><span class="lbl">تصنيفًا قانونيًا ومرجعيًا</span></div>
       <div class="stat"><span class="num inf">∞</span><span class="lbl">خبرة تنتقل بين الدفعات</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= بوابة المعهد العالي للقضاء (إضافة) ========================= -->
+<section class="inst-portal" id="institute-portal" aria-labelledby="instPortalTitle">
+  <div class="wrap">
+    <div class="inst-card">
+      <div class="logo"><img src="assets/institute/logo/institute-logo-640.webp" width="640" height="848" alt="شعار المعهد العالي للقضاء والمهن القضائية" loading="lazy"></div>
+      <div>
+        <span class="eyebrow">بوابة جديدة</span>
+        <h2 id="instPortalTitle">بوابة دروس كتاب الضبط</h2>
+        <p class="inst-name">المعهد العالي للقضاء والمهن القضائية</p>
+        <p>دروس الفصل الأول، وهيئة التدريس، ودليل المواد في مكان واحد.</p>
+      </div>
+      <a class="btn btn-light" href="portal/index.html">ادخل إلى البوابة ←</a>
     </div>
   </div>
 </section>
