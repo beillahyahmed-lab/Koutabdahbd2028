@@ -1,0 +1,369 @@
+{
+  "id": "semester-1",
+  "title": "الفصل الأول",
+  "program": "كتاب الضبط",
+  "categories": [
+    {
+      "id": "original-lectures",
+      "label": "المحاضرات الأصلية"
+    },
+    {
+      "id": "student-summaries",
+      "label": "ملخصات المتدربين"
+    },
+    {
+      "id": "legal-references",
+      "label": "المراجع القانونية"
+    },
+    {
+      "id": "exercises",
+      "label": "تمارين ومواد مراجعة"
+    },
+    {
+      "id": "unclassified",
+      "label": "دروس ومذكرات (التصنيف بانتظار مراجعة المالك)"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "s1-sub-01",
+      "name": "النظرية العامة للقانون",
+      "teacherId": "T10",
+      "teacherMatch": "proposed",
+      "semesterStatus": "needs-review",
+      "reviewNote": "المدخل لدراسة القانون (المعلّم 10) ↔ النظرية العامة للقانون: مطابقة مقترحة بانتظار تأكيد المالك.",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 0
+      }
+    },
+    {
+      "id": "s1-sub-02",
+      "name": "النظام الأساسي لكتاب الضبط",
+      "teacherId": "T05",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 1
+      }
+    },
+    {
+      "id": "s1-sub-03",
+      "name": "القانون الجنائي",
+      "teacherId": "T01",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 2
+      }
+    },
+    {
+      "id": "s1-sub-04",
+      "name": "الإجراءات م.ت.إ. (مدنية، تجارية، إدارية)",
+      "teacherId": "T06",
+      "teacherMatch": "name-variant",
+      "semesterStatus": "confirmed",
+      "reviewNote": "الموقع: «الإجراءات م.ت.إ.» ↔ القائمة: «الإجراءات المدنية».",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 3
+      }
+    },
+    {
+      "id": "s1-sub-05",
+      "name": "التنظيم القضائي",
+      "teacherId": "T02",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 4
+      }
+    },
+    {
+      "id": "s1-sub-06",
+      "name": "البولارية",
+      "teacherId": "T09",
+      "teacherMatch": "name-variant",
+      "semesterStatus": "confirmed",
+      "reviewNote": "الموقع: «البولارية» ↔ القائمة: «اللغة البولارية».",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 5
+      }
+    },
+    {
+      "id": "s1-sub-07",
+      "name": "الإجراءات الجنائية",
+      "teacherId": "T03",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 6
+      }
+    },
+    {
+      "id": "s1-sub-08",
+      "name": "مدخل إلى القانون الإداري",
+      "teacherId": "T07",
+      "teacherMatch": "name-variant",
+      "semesterStatus": "confirmed",
+      "reviewNote": "الموقع: «مدخل إلى القانون الإداري» ↔ القائمة: «القانون الإداري».",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 7
+      }
+    },
+    {
+      "id": "s1-sub-09",
+      "name": "قانون الشغل",
+      "teacherId": "T08",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 8
+      }
+    },
+    {
+      "id": "s1-sub-10",
+      "name": "القانون الدستوري",
+      "teacherId": "T12",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 9
+      }
+    },
+    {
+      "id": "s1-sub-11",
+      "name": "المعلوماتية المكتبية",
+      "teacherId": "T04",
+      "teacherMatch": "name-variant",
+      "semesterStatus": "confirmed",
+      "reviewNote": "الموقع: «المعلوماتية المكتبية» ↔ القائمة: «المعلوماتية».",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 10
+      }
+    },
+    {
+      "id": "s1-sub-12",
+      "name": "مدخل إلى التشريع الإسلامي",
+      "teacherId": null,
+      "teacherMatch": null,
+      "semesterStatus": "needs-review",
+      "reviewNote": "مادة غير واردة في قائمة المواد الاثنتي عشرة المقدّمة من المالك؛ تصنيف الفصل غير مؤكد.",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 11
+      }
+    },
+    {
+      "id": "s1-sub-13",
+      "name": "الأحوال الشخصية",
+      "teacherId": "T11",
+      "teacherMatch": "exact",
+      "semesterStatus": "confirmed",
+      "reviewNote": null,
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 12
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s1-les-01",
+      "subjectId": "s1-sub-02",
+      "title": "مرسوم 171/2009 المتضمن النظام الأساسي الخاص بموظفي كتابات الضبط والنيابات",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-01.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 1,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-1-0"
+      }
+    },
+    {
+      "id": "s1-les-02",
+      "subjectId": "s1-sub-05",
+      "title": "مذكرة التنظيم القضائي: المقدمة والمحور الأول (النشأة والمبادئ الأساسية)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-02.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 4,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-4-0"
+      }
+    },
+    {
+      "id": "s1-les-03",
+      "subjectId": "s1-sub-07",
+      "title": "المحور الأول (مدخل): الدرس الأول – مفهوم قانون الإجراءات الجنائية ونشأته وتطوره",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-03.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 6,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-6-0"
+      }
+    },
+    {
+      "id": "s1-les-04",
+      "subjectId": "s1-sub-07",
+      "title": "المحور الأول (مدخل): الدرس الثاني – تعريف قانون الإجراءات الجنائية ومصادره",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-04.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 6,
+        "lessonIndex": 1,
+        "originalAnchor": "#lesson-6-1"
+      }
+    },
+    {
+      "id": "s1-les-05",
+      "subjectId": "s1-sub-08",
+      "title": "القانون الإداري: أهم النقاط (ملخص)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-05.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 7,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-7-0"
+      }
+    },
+    {
+      "id": "s1-les-06",
+      "subjectId": "s1-sub-08",
+      "title": "ملخص دروس في المدخل للقانون الإداري (إعداد القاضي محمودن أحمدو أبات)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-06.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 7,
+        "lessonIndex": 1,
+        "originalAnchor": "#lesson-7-1"
+      }
+    },
+    {
+      "id": "s1-les-07",
+      "subjectId": "s1-sub-09",
+      "title": "المحاضرة الثانية: علاقة قانون الشغل بالقانون المدني وقوانين أخرى (أ. بون ولد باب أحمد)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-07.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 8,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-8-0"
+      }
+    },
+    {
+      "id": "s1-les-08",
+      "subjectId": "s1-sub-09",
+      "title": "المحاضرة الثالثة: الإطار القانوني المنظم للشغل (أ. بون ولد باب أحمد)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-08.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 8,
+        "lessonIndex": 1,
+        "originalAnchor": "#lesson-8-1"
+      }
+    },
+    {
+      "id": "s1-les-09",
+      "subjectId": "s1-sub-09",
+      "title": "ملخص الدرس: عقد العمل (أ. بون ولد باب أحمد)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-09.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 8,
+        "lessonIndex": 2,
+        "originalAnchor": "#lesson-8-2"
+      }
+    },
+    {
+      "id": "s1-les-10",
+      "subjectId": "s1-sub-10",
+      "title": "المبادئ الدستورية الأساسية",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-10.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 9,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-9-0"
+      }
+    },
+    {
+      "id": "s1-les-11",
+      "subjectId": "s1-sub-11",
+      "title": "تمرين Word: تنسيق نص «Petite histoire de l'informatique» (السنة الدراسية 2023-2024)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-11.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 10,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-10-0"
+      }
+    },
+    {
+      "id": "s1-les-12",
+      "subjectId": "s1-sub-13",
+      "title": "مذكرة في مادة الأحوال الشخصية: المقدمة والمدخل العام (المحاضرة الأولى)",
+      "category": "unclassified",
+      "file": "data/lessons/s1-les-12.json",
+      "source": {
+        "file": "index.html",
+        "container": "script#lessons-data",
+        "subjectIndex": 12,
+        "lessonIndex": 0,
+        "originalAnchor": "#lesson-12-0"
+      }
+    }
+  ],
+  "documents": []
+}
