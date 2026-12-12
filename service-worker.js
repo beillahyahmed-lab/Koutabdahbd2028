@@ -4,7 +4,7 @@
    - الأيقونات وملفات الواجهة: تُخزَّن عند أول استخدام.
    - ملفات PDF: لا تُخزَّن تلقائياً أبداً (تُحمَّل من الإنترنت عند الفتح).
      ويمكن لاحقاً تخزين كتاب بعينه عبر رسالة CACHE_PDF من الصفحة. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PREFIX = 'mlp-pwa-';
 const CACHE = PREFIX + VERSION;
 const BOOKS = 'mlp-books';   // كاش مستقل للكتب المحفوظة: لا يُمسح عند رفع الإصدار
@@ -15,7 +15,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // لا نُفشل التثبيت إذا تعذّر ملف واحد
-    await Promise.all(CORE.map((p) => cache.add(new Request(new URL(p, ROOT), { cache: 'reload' })).catch(() => null)));
+    await cache.add(new Request(ROOT, { cache: 'reload' }));
+    await Promise.all(CORE.slice(1).map((p) => cache.add(new Request(new URL(p, ROOT), { cache: 'reload' })).catch(() => null)));
     await self.skipWaiting();
   })());
 });
@@ -41,12 +42,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (req.mode === 'navigate') {          // الصفحات: الشبكة أولاً ثم النسخة المخزنة
+  if (req.mode === 'navigate') {
+    if (url.pathname !== ROOT.pathname && url.pathname !== new URL('index.html', ROOT).pathname) return;          // الصفحات: الشبكة أولاً ثم النسخة المخزنة
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
         const res = await fetch(req);
-        if (res && res.ok) cache.put(new URL('./', ROOT).href, res.clone());
+        if (res && res.ok) await cache.put(ROOT.href, res.clone()).catch(() => {});
         return res;
       } catch (e) {
         const cached = await cache.match(new URL('./', ROOT).href);
