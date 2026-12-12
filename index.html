@@ -417,6 +417,7 @@ main{min-height:60vh}
 </style>
 
 <style id="pulaar-audio-styles">
+.pulaar-links{display:flex;flex-wrap:wrap;gap:8px}.pulaar-practice bdi{max-inline-size:100%;text-align:start}
 .pulaar-practice{margin:16px 0 24px;padding:clamp(12px,3vw,22px);border:1px solid var(--border,#d2e4dc);border-radius:12px;background:var(--card,#fff);color:var(--ink,#1c2e29)}
 .pulaar-practice h2{margin:0 0 5px;font-size:1.24rem}.pulaar-practice p{margin:0 0 10px}.pulaar-practice ol{padding:0;margin:10px 0 0;list-style:none}
 .pulaar-practice li{border-top:1px solid var(--border,#d2e4dc);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
@@ -922,8 +923,12 @@ main{min-height:60vh}
   var PULAAR_AUDIO_LESSON = "s1-les-21";
   var PULAAR_AUDIO_FIRST = [["Binndoowo","كاتب ضبط","audio/pulaar-01/01.mp3"],["Binndoowo Dowrowo","رئيس كتابة الضبط","audio/pulaar-01/02.mp3"],["Karnal","سجل","audio/pulaar-01/03.mp3"],["Tuugnorgal Dosiyee","ملف","audio/pulaar-01/04.mp3"],["Jonnde Ñaawoore","جلسة","audio/pulaar-01/05.mp3"],["Ñaawoore","حكم","audio/pulaar-01/06.mp3"],["Hooreejo ñaawirdu","رئيس المحكمة","audio/pulaar-01/07.mp3"],["Ñaawoowo","قاضٍ","audio/pulaar-01/08.mp3"],["Kujjikintoodo","محامٍ","audio/pulaar-01/09.mp3"],["Awokaa","محامٍ","audio/pulaar-01/10.mp3"],["Wullitaango","شكوى","audio/pulaar-01/11.mp3"],["Seede","شاهد","audio/pulaar-01/12.mp3"],["Ceedotoodo","شاهد","audio/pulaar-01/13.mp3"],["Pawdi","غرامة","audio/pulaar-01/14.mp3"],["Noddaango","استدعاء","audio/pulaar-01/15.mp3"],["Siifannde","توقيع","audio/pulaar-01/16.mp3"]];
 
-  function pulaarAudioBlock() {
-    var title = el("h2", { id: "pulaar-audio-title", text: "استمع إلى نطق مصطلحات المحكمة" });
+  var PULAAR_SENTENCES_LESSON = "s1-les-27";
+  var PULAAR_SENTENCES = [["Binndoowo nana winnda nder karnal.","كاتب الضبط يكتب في السجل.","audio/pulaar-02/01.mp3"],["Ñaawoowo o noddi Seede.","القاضي ينادي الشاهد.","audio/pulaar-02/02.mp3"],["Awokaa o nana haalda e ñaawoowo.","المحامي يتكلم مع القاضي.","audio/pulaar-02/03.mp3"],["Doosiyee o nana dow taabal.","الملف على الطاولة.","audio/pulaar-02/04.mp3"],["Wullitaango ngo winndaama.","الشكوى مسجّلة.","audio/pulaar-02/05.mp3"]];
+  var PULAAR_SENTENCES_TITLE = "استمع إلى الجمل التطبيقية";
+
+  function pulaarAudioBlock(passages, heading, intro) {
+    var title = el("h2", { id: "pulaar-audio-title", text: heading });
     var list = el("ol"), audio = el("audio", { preload: "none" });
     var status = el("p", { "class": "pulaar-status", role: "status", "aria-live": "polite" });
     var current = null, sequence = 0;
@@ -937,7 +942,7 @@ main{min-height:60vh}
     audio.addEventListener("ended", function () { clear(); });
     function stopOnNavigation() { sequence++; audio.pause(); clear(); }
     window.addEventListener("hashchange", stopOnNavigation, { once: true });
-    PULAAR_AUDIO_FIRST.forEach(function (row, index) {
+    passages.forEach(function (row, index) {
       var label = row[0];
       var button = el("button", { "class": "btn btn-line", type: "button", "aria-label": "استمع إلى " + label, text: "استمع" });
       button.addEventListener("click", function () {
@@ -958,7 +963,7 @@ main{min-height:60vh}
       ]));
     });
     return el("section", { "class": "pulaar-practice", "aria-labelledby": title.id }, [title,
-      el("p", { text: "التسجيل الأول. اضغط على «استمع» لسماع كل مصطلح من التسجيل الأصلي." }), list, status, audio]);
+      el("p", { text: intro }), list, status, audio]);
   }
 
   function renderSubject(id, target) {
@@ -979,7 +984,9 @@ main{min-height:60vh}
     if (s.hours) chips.push(el("span", { "class": "tag", text: s.hours + " ساعة" }));
     wrap.appendChild(el("div", { "class": "stats", style: "gap:8px;display:flex;flex-wrap:wrap" }, chips));
     if (s.downloadPdf && document.getElementById("portal-pdfs")) wrap.appendChild(downloadBar(s));
-    if (s.id === "s1-sub-06") wrap.appendChild(el("p", {}, [el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_AUDIO_LESSON), text: "استمع إلى نطق مصطلحات المحكمة" })]));
+    if (s.id === "s1-sub-06") wrap.appendChild(el("p", { "class": "pulaar-links" }, [
+      el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_AUDIO_LESSON), text: "استمع إلى نطق مصطلحات المحكمة" }),
+      el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_SENTENCES_LESSON), text: PULAAR_SENTENCES_TITLE })]));
     if (Object.hasOwn(COURSE_VIDEO, s.id)) wrap.appendChild(courseVideoBlock(COURSE_VIDEO[s.id]));
     var instL = c.lessons.filter(function (l) { return l.origin !== "teacher"; }), teachL = c.lessons.filter(function (l) { return l.origin === "teacher"; });
     function lessonItem(l) {
@@ -1061,7 +1068,8 @@ main{min-height:60vh}
       });
       wrap.appendChild(toc);
     }
-    if (meta.id === PULAAR_AUDIO_LESSON && s.id === "s1-sub-06") wrap.appendChild(pulaarAudioBlock());
+    if (meta.id === PULAAR_AUDIO_LESSON && s.id === "s1-sub-06") wrap.appendChild(pulaarAudioBlock(PULAAR_AUDIO_FIRST, "استمع إلى نطق مصطلحات المحكمة", "التسجيل الأول. اضغط على «استمع» لسماع كل مصطلح من التسجيل الأصلي."));
+    if (meta.id === PULAAR_SENTENCES_LESSON && s.id === "s1-sub-06") wrap.appendChild(pulaarAudioBlock(PULAAR_SENTENCES, PULAAR_SENTENCES_TITLE, "التسجيل الثاني. اضغط على «استمع» لسماع كل جملة من التسجيل الأصلي. الترجمات هنا تتبع التسجيل. نص الدفتر محفوظ كما ورد."));
     wrap.appendChild(body);
     wrap.appendChild(el("div", { "class": "lesson-nav" }, [
       i > 0 ? el("a", { "class": "btn btn-line", href: R.lesson(sibs[i - 1].id), text: "→ الدرس السابق" }) : el("span"),
