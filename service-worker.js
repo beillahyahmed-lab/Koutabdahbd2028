@@ -37,6 +37,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(ROOT.href)) return;
 
+  // Serve video directly so the browser can use HTTP byte ranges for seeking.
+  if (url.pathname.endsWith('.mp4')) return;
+
   if (isPdf(url)) {                       // PDF: من الكاش فقط إن خُزِّن صراحةً، وإلا من الشبكة (دون تخزين)
     event.respondWith((async () => { const b = await caches.open(BOOKS); return (await b.match(req.url, { ignoreSearch: true })) || fetch(req); })());
     return;

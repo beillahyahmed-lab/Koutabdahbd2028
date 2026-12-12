@@ -403,6 +403,17 @@ main{min-height:60vh}
 .syl-list{margin:8px 0 12px;padding:0 20px;line-height:2}
 .syl-list li{margin:2px 0}
 
+
+/* ---- ملخصات المواد المصورة ---- */
+.course-video{margin:22px 0;padding:clamp(14px,3vw,22px);gap:12px}
+.course-video video{display:block;width:100%;max-width:740px;aspect-ratio:16/9;background:#0f2540;border-radius:10px}
+.course-video p{margin:0}
+.course-video fieldset{min-width:0;border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0}
+.course-video legend{font-weight:700;padding:0;margin-bottom:8px;max-width:100%}
+.course-video .video-choice{width:100%;justify-content:flex-start;text-align:start;margin-bottom:7px;overflow-wrap:anywhere}
+.course-video .video-choice[data-result="correct"]{background:var(--green-soft);border-color:var(--green)}
+.course-video .video-choice[data-result="wrong"]{background:var(--warn-bg);border-color:var(--warn-ink);color:var(--warn-ink)}
+.course-video .video-score{font-weight:700;color:var(--green)}
 </style>
 </head>
 <body>
@@ -846,6 +857,49 @@ main{min-height:60vh}
     return box;
   }
 
+  var COURSE_VIDEO = {
+    "s1-sub-09": { video: "videos/s1-sub-09.mp4", poster: "videos/s1-sub-09.png", title: "قانون الشغل في دقائق", duration: "3:02", quiz: [{"q": "عامل يحرس مقرًا ولم يُذكر أجره في أي وثيقة. ما أثر ذلك؟", "options": ["لا علاقة شغل أصلًا لغياب الأجر المكتوب", "تقوم قرينة على وجود الأجر، لأن حراسة المقرات لا يجري العرف بأدائها تطوعًا، حتى يثبت العكس", "يكون العمل تطوعيًا في كل الأحوال"], "answer": 1, "why": "بحسب ملخص درس عقد العمل: إذا لم تجر العادة بأداء العمل تطوعًا وكان يُمتهَن، قامت قرينة على وجود الأجر حتى يثبت صاحب العمل العكس."}, {"q": "ما الحد الأقصى لمدة عقد الشغل تحت الاختبار (مع التجديد) للعامل العادي؟", "options": ["شهر واحد", "ثلاثة أشهر", "ستة أشهر"], "answer": 2, "why": "المادة 10 من مدونة الشغل: ستة أشهر بما فيها التجديد لكل عامل، واثنا عشر شهرًا للمقيم خارج الجمهورية أو المعين إطارًا."}, {"q": "إذا استمر تنفيذ العقد محدد المدة بعد انتهاء مدته، فما أثر ذلك؟", "options": ["يعد العقد باطلًا", "يعتبر تنفيذًا لعقد غير محدد المدة بقوة القانون", "ينتهي تلقائيًا دون أي أثر"], "answer": 1, "why": "المادة 16 من مدونة الشغل: استمرار الخدمة بعد انتهاء عقد محدد المدة يعد تنفيذًا لعقد غير محدد المدة بقوة القانون."}] }
+  };
+
+  function courseVideoBlock(item) {
+    var answers = [], feedback = el("p", { "class": "video-score", "aria-live": "polite" });
+    var video = el("video", { controls: "", playsinline: "", preload: "none", poster: item.poster, "aria-label": item.title }, [
+      el("source", { src: item.video, type: "video/mp4" })]);
+    var section = el("section", { "class": "card course-video", "aria-labelledby": "course-video-title" }, [
+      el("span", { "class": "kind", text: "ملخص تفاعلي" }),
+      el("h2", { id: "course-video-title", text: item.title }),
+      el("p", {}, [txt("موقف قصير، ثم شرح مبسّط واختبار للفهم. مدة الفيديو: "), el("bdi", { text: item.duration })]),
+      video,
+      el("div", {}, [el("a", { "class": "btn btn-line", href: item.video, download: "", text: "تنزيل الفيديو (MP4)" })]),
+      el("p", { "class": "cat-note", text: "مراجعة تعليمية مبنية على دروس المادة المنشورة. ليست استشارة قانونية." }),
+      el("h3", { text: "اختبر فهمك" })]);
+    item.quiz.forEach(function (row, i) {
+      var reason = el("p", { "aria-live": "polite" });
+      var group = el("fieldset", {}, [el("legend", { text: (i + 1) + ". " + row.q })]);
+      var buttons = row.options.map(function (option, j) {
+        var b = el("button", { "class": "btn btn-line video-choice", type: "button", "aria-pressed": "false", text: option });
+        b.addEventListener("click", function () {
+          answers[i] = j;
+          buttons.forEach(function (button, k) {
+            button.setAttribute("aria-pressed", String(k === j));
+            button.setAttribute("data-result", k === row.answer ? "correct" : k === j ? "wrong" : "");
+          });
+          reason.textContent = (j === row.answer ? "إجابة صحيحة. " : "إجابة غير صحيحة. ") + row.why;
+          if (Object.keys(answers).length === item.quiz.length) {
+            var score = item.quiz.filter(function (q, k) { return answers[k] === q.answer; }).length;
+            feedback.textContent = "نتيجتك: " + score + " من " + item.quiz.length;
+          }
+        });
+        group.appendChild(b);
+        return b;
+      });
+      group.appendChild(reason);
+      section.appendChild(group);
+    });
+    section.appendChild(feedback);
+    return section;
+  }
+
   function renderSubject(id, target) {
     var s = d.S[id];
     if (!s) return showError("المادة المطلوبة غير موجودة. تحقّق من الرابط أو عُد إلى دليل المواد.");
@@ -864,6 +918,7 @@ main{min-height:60vh}
     if (s.hours) chips.push(el("span", { "class": "tag", text: s.hours + " ساعة" }));
     wrap.appendChild(el("div", { "class": "stats", style: "gap:8px;display:flex;flex-wrap:wrap" }, chips));
     if (s.downloadPdf && document.getElementById("portal-pdfs")) wrap.appendChild(downloadBar(s));
+    if (Object.hasOwn(COURSE_VIDEO, s.id)) wrap.appendChild(courseVideoBlock(COURSE_VIDEO[s.id]));
     var instL = c.lessons.filter(function (l) { return l.origin !== "teacher"; }), teachL = c.lessons.filter(function (l) { return l.origin === "teacher"; });
     function lessonItem(l) {
       return el("div", { "class": "item" }, [el("div", {}, [el("div", { "class": "it-title", text: l.title }), covLine(l.id)]),
