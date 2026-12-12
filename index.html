@@ -415,6 +415,14 @@ main{min-height:60vh}
 .course-video .video-choice[data-result="wrong"]{background:var(--warn-bg);border-color:var(--warn-ink);color:var(--warn-ink)}
 .course-video .video-score{font-weight:700;color:var(--green)}
 </style>
+
+<style id="pulaar-audio-styles">
+.pulaar-practice{margin:16px 0 24px;padding:clamp(12px,3vw,22px);border:1px solid var(--border,#d2e4dc);border-radius:12px;background:var(--card,#fff);color:var(--ink,#1c2e29)}
+.pulaar-practice h2{margin:0 0 5px;font-size:1.24rem}.pulaar-practice p{margin:0 0 10px}.pulaar-practice ol{padding:0;margin:10px 0 0;list-style:none}
+.pulaar-practice li{border-top:1px solid var(--border,#d2e4dc);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.pulaar-practice bdi{font:700 1rem/1.45 system-ui,sans-serif;display:block;overflow-wrap:anywhere}.pulaar-practice .pulaar-gloss{display:block;font-size:.92rem}
+.pulaar-practice button{min-height:44px;min-width:68px;justify-content:center;white-space:normal}.pulaar-practice button:focus-visible{outline:2px solid currentColor;outline-offset:2px}.pulaar-practice .pulaar-status{margin:0;min-height:1.3em;font-size:.94rem}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -911,6 +919,48 @@ main{min-height:60vh}
     return section;
   }
 
+  var PULAAR_AUDIO_LESSON = "s1-les-21";
+  var PULAAR_AUDIO_FIRST = [["Binndoowo","كاتب ضبط","audio/pulaar-01/01.mp3"],["Binndoowo Dowrowo","رئيس كتابة الضبط","audio/pulaar-01/02.mp3"],["Karnal","سجل","audio/pulaar-01/03.mp3"],["Tuugnorgal Dosiyee","ملف","audio/pulaar-01/04.mp3"],["Jonnde Ñaawoore","جلسة","audio/pulaar-01/05.mp3"],["Ñaawoore","حكم","audio/pulaar-01/06.mp3"],["Hooreejo ñaawirdu","رئيس المحكمة","audio/pulaar-01/07.mp3"],["Ñaawoowo","قاضٍ","audio/pulaar-01/08.mp3"],["Kujjikintoodo","محامٍ","audio/pulaar-01/09.mp3"],["Awokaa","محامٍ","audio/pulaar-01/10.mp3"],["Wullitaango","شكوى","audio/pulaar-01/11.mp3"],["Seede","شاهد","audio/pulaar-01/12.mp3"],["Ceedotoodo","شاهد","audio/pulaar-01/13.mp3"],["Pawdi","غرامة","audio/pulaar-01/14.mp3"],["Noddaango","استدعاء","audio/pulaar-01/15.mp3"],["Siifannde","توقيع","audio/pulaar-01/16.mp3"]];
+
+  function pulaarAudioBlock() {
+    var title = el("h2", { id: "pulaar-audio-title", text: "استمع إلى نطق مصطلحات المحكمة" });
+    var list = el("ol"), audio = el("audio", { preload: "none" });
+    var status = el("p", { "class": "pulaar-status", role: "status", "aria-live": "polite" });
+    var current = null, sequence = 0;
+    function clear() {
+      if (current) {
+        current.button.textContent = "استمع";
+        current.button.setAttribute("aria-label", "استمع إلى " + current.label);
+        current = null;
+      }
+    }
+    audio.addEventListener("ended", function () { clear(); });
+    function stopOnNavigation() { sequence++; audio.pause(); clear(); }
+    window.addEventListener("hashchange", stopOnNavigation, { once: true });
+    PULAAR_AUDIO_FIRST.forEach(function (row, index) {
+      var label = row[0];
+      var button = el("button", { "class": "btn btn-line", type: "button", "aria-label": "استمع إلى " + label, text: "استمع" });
+      button.addEventListener("click", function () {
+        var request = ++sequence, same = current && current.button === button;
+        audio.pause(); clear(); status.textContent = "";
+        if (same) return;
+        current = { label: label, button: button };
+        button.textContent = "أوقف";
+        button.setAttribute("aria-label", "أوقف " + label);
+        audio.src = row[2];
+        audio.play().catch(function () {
+          if (request !== sequence) return;
+          clear(); status.textContent = "تعذّر تشغيل المقطع. تحقّق من الاتصال وحاول مرة أخرى.";
+        });
+      });
+      list.appendChild(el("li", { "data-pulaar-index": index + 1 }, [
+        el("div", {}, [el("bdi", { lang: "ff", dir: "ltr", text: label }), el("span", { "class": "pulaar-gloss", text: row[1] })]), button
+      ]));
+    });
+    return el("section", { "class": "pulaar-practice", "aria-labelledby": title.id }, [title,
+      el("p", { text: "التسجيل الأول. اضغط على «استمع» لسماع كل مصطلح من التسجيل الأصلي." }), list, status, audio]);
+  }
+
   function renderSubject(id, target) {
     var s = d.S[id];
     if (!s) return showError("المادة المطلوبة غير موجودة. تحقّق من الرابط أو عُد إلى دليل المواد.");
@@ -929,6 +979,7 @@ main{min-height:60vh}
     if (s.hours) chips.push(el("span", { "class": "tag", text: s.hours + " ساعة" }));
     wrap.appendChild(el("div", { "class": "stats", style: "gap:8px;display:flex;flex-wrap:wrap" }, chips));
     if (s.downloadPdf && document.getElementById("portal-pdfs")) wrap.appendChild(downloadBar(s));
+    if (s.id === "s1-sub-06") wrap.appendChild(el("p", {}, [el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_AUDIO_LESSON), text: "استمع إلى نطق مصطلحات المحكمة" })]));
     if (Object.hasOwn(COURSE_VIDEO, s.id)) wrap.appendChild(courseVideoBlock(COURSE_VIDEO[s.id]));
     var instL = c.lessons.filter(function (l) { return l.origin !== "teacher"; }), teachL = c.lessons.filter(function (l) { return l.origin === "teacher"; });
     function lessonItem(l) {
@@ -1010,6 +1061,7 @@ main{min-height:60vh}
       });
       wrap.appendChild(toc);
     }
+    if (meta.id === PULAAR_AUDIO_LESSON && s.id === "s1-sub-06") wrap.appendChild(pulaarAudioBlock());
     wrap.appendChild(body);
     wrap.appendChild(el("div", { "class": "lesson-nav" }, [
       i > 0 ? el("a", { "class": "btn btn-line", href: R.lesson(sibs[i - 1].id), text: "→ الدرس السابق" }) : el("span"),
