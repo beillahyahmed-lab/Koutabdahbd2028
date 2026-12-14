@@ -130,7 +130,7 @@ const TOMES=[
 const BOOKS=[
 {id:'ar-dustour',n:'دستور الجمهورية الإسلامية الموريتانية',arts:92},
 {id:'ar-jinai',n:'القانون الجنائي',arts:416},
-{id:'ar-ijraat',n:'الإجراءات المدنية والتجارية والإدارية',arts:443},
+{id:'ar-ijraat',n:'الإجراءات المدنية والتجارية والإدارية',arts:443,edition:'نسخة مفهرسة من إصدار وزارة العدل، غير مدققة بالكامل'},
 {id:'ar-ahwal',n:'مدونة الأحوال الشخصية',arts:226},
 {id:'ar-shughl',n:'مدونة الشغل',arts:336},
 {id:'ar-tifl',n:'المدونة العامة لحماية الطفل',arts:109},
@@ -139,10 +139,23 @@ const BOOKS=[
 {id:'ar-jamaiya',n:'الاتفاقية الجماعية للشغل',arts:64},
 {id:'ar-iltizamat',n:'قانون الالتزامات والعقود',arts:853,pdf:'https://www.coursupreme.mr/docs/7Codedesobligationsetcontrats.pdf'},
 {id:'ar-tijara',n:'مجموع النصوص التجارية',arts:869},
+{id:'ar-small-claims',n:'قانون حل النزاعات الصغيرة 2019-021',arts:1,coverage:'المادة ١٥ فقط',group:'verified'},
+{id:'ar-associations',n:'قانون الجمعيات والهيئات والشبكات 2021-004',arts:10,coverage:'١٠ من ٧٣ مادة',group:'verified'},
 {id:'ar-hala',n:'مدونة الحالة المدنية',arts:73,pdf:'https://www.coursupreme.mr/docs/loi0032011.pdf'}];
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu,'').replace(/ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).toLowerCase();
 const num=n=>new Intl.NumberFormat('ar-u-nu-arab').format(n);
-const files=[...TOMES.flatMap(t=>t.arFile?[{...t,id:t.arFile,group:'tomes'}]:(!AR_ONLY&&t.arts?[{...t,id:'tome-'+t.t,group:'tomes'}]:[])),...BOOKS.map(b=>({...b,group:'books'}))];
+const files=[...TOMES.flatMap(t=>t.arFile?[{...t,id:t.arFile,group:'tomes'}]:(!AR_ONLY&&t.arts?[{...t,id:'tome-'+t.t,group:'tomes'}]:[])),...BOOKS.map(b=>({group:'books',...b}))];
+const reviewed={"civil":{"14":["إذا تعلق الأمر بتلقي شهادة أو يمين أو كفالة أو الاستماع إلى طرف أو تعيين خبير، وعلى العموم بالقيام، بموجب أمر قضائي أو حكم أو قرار بأي عملية كانت، وكان الأطراف أو أحدهم أو محل النزاع يوجد بدائرة محكمة أخرى فإن رئيس المحكمة يجوز له أن يطلب بواسطة إنابة قضائية من قاض بالمحكمة التي يوجد بدائرتها محل النزاع أو الطرف القيام بالإجراءات أو الأعمال الضرورية، من أجل إدارة قضائية أفضل.\nوإذا كانت الإنابة القضائية تتطلب تنفيذا خارج دائرة اختصاص المحاكم القضائية الموريتانية، فإنها ترسل، مرورا بوزارة العدل، لوزارة الخارجية أو أي سلطة أخرى تعينها الاتفاقات الدبلوماسية.",3],"15":["تفصل كل دعوى ترفع أمام المحاكم بحكم قضائي في زمن معقول دون أن تنتهي بمجرد شطب.",3],"16":["يجوز للقاضي أن يقوم بمصالحة الأطراف خلال كافة مراحل سير الدعوى بالنسبة لكل القضايا التي تدخل في اختصاص محكمته.",4],"17":["تنظر كل محكمة في صعوبات تنفيذ أحكامها وخاصة تلك المتعلقة بالمصاريف القضائية المعروضة عليها.\nلا يجوز استئناف الأحكام الصادرة تطبيقا للفقرة السابقة إلا إذا كانت الأحكام التي صدرت في الدعوى الرئيسية قابلة هي نفسها للاستئناف.",4],"18":["تعد جميع العقود أو المحاضر التي تصدر عن القاضي بموقع مقر المحكمة. ويكون القاضي دائما مساعدا من طرف كاتب ضبط يحفظ المسودات ويسلم الصور طبق الأصل.\nوفي حالة الاستعجال يمكن للقاضي أن يستجيب حيثما كان إلى الطلبات التي تعرض عليه، كل ذلك مع الاحتفاظ بالمقتضيات المنصوص عليها بالباب الأول من الكتاب الخامس من هذا القانون.",4]},"small":{"15":["يمسك بالمحكمة سجل خاص بالنزاعات الصغيرة تقيد فيه:\n▪ العرائض والمذكرات المقدمة بموجب هذا القانون؛\n▪ أسماء وألقاب ومهن ومواطن الأطراف؛\n▪ تاريخ استدعاء الأطراف؛\n▪ تاريخ ورقم الأوامر الاستعجالية، والحكم الصادر في القضية؛\n▪ مبلغ وسبب الطلب؛\n▪ تاريخ وضع الصيغة التنفيذية؛\n▪ تاريخ الطعون المحتملة.",100]},"associations":{"1":["تنطبق أحكام هذا القانون على جمعيات الأشخاص موضوع مادته الثانية الواردة أسفله ونظامه التطبيقي ولا تنطبق على:\n1. الهياكل ذات الطابع السياسي،\n2. النقابات المهنية،\n3. التعاونيات،\n4. والتسيير التشاركي للواحات.",4,"مجال التطبيق"],"2":["الجمعية هي الاتفاقية التي بمقتضاها يضم خمسة أشخاص (5) على الأقل معارفهم و/أو نشاطاتهم بعضها إلى بعض بشكل دائم من أجل غرض غير ربحي.\nتلزم كل جمعية بأن يكون لها هدف يغطي على الأقل مجال تدخل أساسي ويجب تحديد هذا الهدف بدقة والتعبير عنه في النظام الأساسي للجمعية.\nيمكن للجمعية أن تقدم خدمات معوضة شريطة أن لا تمثل هذه الخدمات غالبية النشاطات و أن لا يتم توزيع فوائدها على أعضاء الجمعية.\nو مع ذلك يجب أن يكون هدف وغايات أنشطة الجمعية منسجمة مع المصلحة العامة وغير منافية للمبادئ التي يكرسها الدستور والثوابت والقيم الجمهورية والنظام العام والأخلاق الحميدة و كذا أحكام القوانين و النظم المعمول بها.\nيجوز للجمعية أن تكون على شكل مركز للدراسات والبحث لأغراض غير ربحية.\nيمكن للجمعية أن تحصل على صفة منظمة تنموية أو جمعية ذات نفع عام وفق النظم المعمول بها.\nتخضع الجمعية، من حيث شرعيتها، لأحكام هذا القانون وللمبادئ العامة للقانون المطبق على العقود والالتزامات.",4,"تعريف الجمعية"],"3":["في إطار التشاور والتبادل حول السياسات العمومية، يحق للجمعيات أن تشارك في مسارات الحوار سواء كان منظما على المستوى المركزي أو الجهوي أو المحلي حول القضايا ذات الصلة بمجال تدخلها.\nيقوم القطاع المكلف بالعلاقات مع المجتمع المدني بوضع الأطر الكفيلة بضمان تحقيق التشاور والتبادل بين الدولة والجمعيات من جهة ودعم وتسهيل التشاور والتبادل بين الجمعيات فيما بينها من جهة أخرى.\nيمكن للجمعيات حينئذ أن تشارك، باعتبارها أعضاء في مختلف الاستشارات التي تنظم من طرف أو بالتعاون مع الإدارات العمومية أو الشركاء الماليين و الفنيين.\nو مع ذلك، يجب على الجمعية الامتناع عن مزاولة أنشطة خاصة بالمجتمع السياسي. وعليه فإنه لا يجوز لها:\n1) اتخاذ الوصول إلى السلطة هدفا،\n2) تعيين مرشحين لمراكز سياسية،\n3) فرض الانتماء أو عدم الانتماء لحزب سياسي أو التبعية له بأية طريقة كانت، معيارا للانضمام إلي الجمعية،\n4) الانخراط في نشاطات هدفها تمويل الأحزاب السياسية أو البحث لها عن تمويل،",5,"المشاركة في مسارات الحوار حول السياسات العمومية"],"4":["تكون لاغية وبلا أثر، كل جمعية مؤسسة على قضية أو غاية غير شرعية تنافي القوانين أو تهدف إلى المساس بكيان الدولة أو حوزة التراب الوطني أو بالطابع التعددي للديمقراطية الموريتانية أو الشكل الجمهوري للدولة أو تحث على العنف أو الكراهية أو التمييز.",5,"البطلان"],"5":["تتأسس جمعيات الأشخاص بحرية ومن غير ترخيص مسبق.",5,"حرية التأسيس"],"6":["يجب على كل جمعية ترغب في الحصول على الأهلية القانونية أن تتوفر على الشروط الواردة في أحكام المادة 7 التالية.",5,"الأهلية القانونية"],"7":["يجب على كل جمعية راغبة في الحصول على الأهلية القانونية أن تقوم عقب جمعية تأسيسية، بإيداع أربع نسخ من نظامها الأساسي مصحوبة بتصريح بالتأسيس وذلك لدى الوزارة المكلفة بالداخلية بالنسبة للجمعيات ذات النطاق الوطني والمسماة جمعيات المستوى الأول ولدى والي الولاية بالنسبة للجمعيات ذات الطابع الجهوي والمسماة جمعيات المستوى الثاني ولدى حاكم المقاطعة بالنسبة للجمعيات ذات الطابع المحلي والمسماة جمعيات المستوى الثالث.\nيسلم مقابل هذا الإيداع فورا، وصل بالاستلام مؤرخ وموقع من طرف السلطة المذكورة إلى ممثلي الجمعية حسب فئتها.\nتقوم الجمعية بإيداع نسخة من التصريح بتأسيس الجمعية وكذلك المستندات الملحقة به أو إحالتها إلى القطاع المكلف بالعلاقات مع المجتمع المدني.\nيسلم الوصل النهائي وجوبا في أجل أقصاه 60 يوما عندما يكون التصريح مستوفيا للشروط الواردة في المادة 8 من هذا القانون. و في حالة العكس، تقوم السلطة المختصة بإشعار الجمعية برفض معلل بعدم تسليم الوصل.\nتوجه نسخة من هذا الإشعار من طرف السلطة المختصة إلى القطاع المكلف بالعلاقات مع المجتمع المدني.",5,"الوصل بالاستلام والوصل النهائي"],"71":["ستحدد إجراءات تطبيق هذا القانون بموجب طرق تنظيمية.",13,"نصوص تنظيمية"],"72":["تلغى كافة أحكام القوانين السابقة المخالفة لهذا القانون بما في ذلك القانون رقم 098.64 الصادر بتاريخ 09 يونيو 1964 المعدل، المتعلق بالجمعيات.",13,"الإلغاء"],"73":["ينفذ هذا القانون باعتباره قانونا للدولة وينشر في الجريدة الرسمية للجمهورية الإسلامية الموريتانية.",13]}};
+const corpora={
+  civil:{url:'https://www.coursupreme.mr/docs/CPCCAar.pdf', label:'نسخة المحكمة العليا'},
+  small:{url:'https://msgg.gov.mr/JO-AR/2019/mauritanie-jo-2019-1436-ar.pdf',label:'الجريدة الرسمية، ع. ١٤٣٦',offset:214},
+  associations:{url:'https://msgg.gov.mr/JO-AR/2021/mauritanie-jo-2021-1482-ar.pdf',label:'الجريدة الرسمية، ع. ١٤٨٢',offset:160}
+};
+const localIds={'ar-small-claims':'small','ar-associations':'associations'};
+function reviewedRows(key){
+  const source=corpora[key];
+  return Object.entries(reviewed[key]).map(([a,[x,p,l]])=>({a,x,l,lang:'ar',source:source.url+'#page='+p,sourceLabel:source.label+'، ص. '+num(p+(source.offset||0))}));
+}
 const store=new Map(), pending=new Map(), selected=new Set(), indexes=new WeakMap();
 const scopeEl=document.getElementById('scope'),statusEl=document.getElementById('status'),qInput=document.getElementById('q');
 const go=document.getElementById('go'),results=document.getElementById('results'),more=document.getElementById('more');
@@ -161,26 +174,38 @@ function parse(q){
 function updateScope(){
   const names=files.filter(t=>selected.has(t.id)).map(t=>t.n);
   scopeEl.textContent=names.length?'نطاق البحث: '+names.join('، ')+'.':'نطاق البحث: جميع النصوص العربية المفهرسة ('+num(files.length)+').';
+  const partial=files.filter(t=>t.coverage&&(!selected.size||selected.has(t.id)));
+  if(partial.length)scopeEl.textContent+=' بعض النصوص مفهرسة جزئياً.';
   if(!AR_ONLY&&!names.length) scopeEl.textContent='نطاق البحث: جميع النصوص المفهرسة ('+num(files.length)+').';
 }
 async function load(t){
   if(store.has(t.id)) return store.get(t.id);
+  if(localIds[t.id]){const rows=reviewedRows(localIds[t.id]);store.set(t.id,rows);return rows;}
   if(!pending.has(t.id)) pending.set(t.id,(async()=>{
     try{
       const response=await fetch('laws/'+t.id+'.json',{signal:AbortSignal.timeout(15000)});
       if(!response.ok) throw new Error('index HTTP '+response.status);
       const rows=await response.json();
       if(!Array.isArray(rows)||!rows.length||!rows.every(a=>a&&typeof a.a==='string'&&typeof a.x==='string'&&(!AR_ONLY||a.lang==='ar'))) throw new Error('index format');
+      if(t.id==='ar-ijraat'){
+        const corrections=reviewedRows('civil'), corrected=new Set(corrections.map(r=>r.a));
+        const fixed=[...rows.filter(r=>!corrected.has(r.a)),...corrections];
+        fixed.sort((a,b)=>a.a.localeCompare(b.a,'ar',{numeric:true}));
+        store.set(t.id,fixed); return fixed;
+      }
       store.set(t.id,rows); return rows;
     }finally{pending.delete(t.id);}
   })());
   return pending.get(t.id);
 }
 function refreshBrowse(){renderBrowse();}
+const verified=document.createElement('section'); verified.className='laws-panel';
+verified.innerHTML='<h2>نصوص راجعنا بعض موادها</h2><div class="laws-tomes" id="verified"></div>';
+verified.classList.add('laws-verified');
 for(const t of files){
   const b=document.createElement('button'); b.type='button';b.className='laws-tome';
   b.append(document.createTextNode(t.n));
-  const detail=document.createElement('small'); detail.textContent=num(t.arts)+' مادة'+(t.id.startsWith('ar-')?' · بالعربية':''); b.append(detail);
+  const detail=document.createElement('small'); detail.textContent=t.coverage||num(t.arts)+' مادة'+(t.id.startsWith('ar-')?' · بالعربية':''); b.append(detail);
   b.title='اضغط لتحديد النص أو لإلغاء تحديده'; b.setAttribute('aria-pressed','false');
   b.addEventListener('click',async()=>{
     if(selected.has(t.id)) selected.delete(t.id); else selected.add(t.id);
@@ -195,13 +220,13 @@ for(const t of files){
       if(token===generation) refreshBrowse();
     }else statusEl.textContent='';
   });
-  document.getElementById(t.group).append(b);
+  (t.group==='verified'?verified.querySelector('#verified'):document.getElementById(t.group)).append(b);
 }
 document.getElementById('loadall')?.remove();
 const filters=document.createElement("details");filters.className="laws-panel";
 const filtersTitle=document.createElement("summary");filtersTitle.textContent="تحديد مراجع البحث (اختياري)";filtersTitle.style.cssText="cursor:pointer;font-weight:700";filters.append(filtersTitle);
 const tomeSection=document.getElementById("tomes").parentElement, bookSection=document.getElementById("books").parentElement;
-more.after(filters);filters.append(tomeSection,bookSection);
+more.after(filters);filters.append(tomeSection,bookSection,verified);
 function esc(s){return s.replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function marked(text,terms,excerpt=false){
   if(!terms.length) return esc(excerpt&&text.length>260?text.slice(0,260)+'…':text);
@@ -272,13 +297,14 @@ function renderMore(terms){
     const isAr=h.a.lang==='ar';
     const nb=nbNotes(h.a.x);
     const link=permalink(h);
+    const source=h.a.source||h.t.pdf, sourceLabel=h.a.sourceLabel||'الملف المرجعي';
     d.innerHTML='<div class="laws-meta"><span class="laws-chip">'+esc(h.t.n)+'</span>'+
       (h.a.l?'<span class="laws-law">'+esc(h.a.l)+'</span>':'')+
       '<span class="laws-art">المادة '+esc(h.a.a)+'</span></div>'+
       '<p class="laws-snippet">'+snippet(h.a.x,terms)+'</p>'+
       '<details class="laws-full"><summary>النص الكامل للمادة</summary><div class="laws-fulltext" dir="'+(isAr?'rtl':'ltr')+'" style="text-align:'+(isAr?'right':'left')+'">'+full+'</div></details>'+
       (nb?'<div class="laws-nb"><b>التعديلات:</b> '+esc(nb.join(' · '))+'</div>':'')+
-      '<p class="laws-link">'+(h.t.pdf?'<a href="'+h.t.pdf+'" target="_blank" rel="noopener">المصدر الرسمي</a> · ':'')+'<button type="button" class="laws-copy" data-link="'+esc(link||'')+'">نسخ رابط المادة</button></p>';
+      '<p class="laws-link">'+(source?'<a href="'+esc(source)+'" target="_blank" rel="noopener">'+esc(sourceLabel)+'</a> · ':'')+(!h.a.source&&h.t.edition?'<span>'+esc(h.t.edition)+'</span> · ':'')+'<button type="button" class="laws-copy" data-link="'+esc(link||'')+'">نسخ رابط المادة</button></p>';
     box.appendChild(d);
   }
   document.getElementById('more').hidden=shown>=hits.length;
@@ -320,7 +346,7 @@ async function openPermalink(){
     const arts=await load(t);
     if(token!==generation) return;
     const art=arts.find(a=>a.a===artNo);
-    if(!art){statusEl.textContent='المادة '+artNo+' غير موجودة في الفهرس.';return;}
+    if(!art){statusEl.textContent='المادة '+artNo+' غير موجودة في الفهرس.'+(t.coverage?' هذا النص مفهرس جزئياً.':'');return;}
     hits=[{a:art,t}]; shown=0; lastTerms=[]; searchWarning='';
     results.replaceChildren(); renderMore(lastTerms);
     const first=results.querySelector('details'); if(first) first.open=true;
@@ -329,6 +355,9 @@ async function openPermalink(){
   }catch(e){if(token===generation) statusEl.textContent='تعذر فتح الرابط.';}
 }
 updateScope();
+const indexNote=document.createElement('small'); indexNote.className='laws-scope'; indexNote.style.display='block';
+indexNote.textContent='بعض النصوص في الفهرس مستخرجة آلياً. للاقتباس، راجع نسخة النشر.';
+filters.append(indexNote);
 if(/laws\.html$/.test(location.pathname)) window.addEventListener("hashchange",openPermalink);
 openPermalink();
 })();
