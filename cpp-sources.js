@@ -130,4 +130,11 @@
   window.addEventListener('hashchange', enhanceLawsAccess);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', enhanceLawsAccess);
   else enhanceLawsAccess();
+  function addJurisprudenceSources() {
+    const after = document.querySelector('.laws-page #books')?.closest('.laws-panel');
+    if (after && !document.getElementById('jurisprudence-title')) after.insertAdjacentHTML('afterend', "<details class=\"laws-panel\" aria-labelledby=\"jurisprudence-title\">\n<summary id=\"jurisprudence-title\" style=\"cursor:pointer;font-weight:700\">الاجتهاد القضائي: مصادر المحكمة العليا</summary>\n<p>قرارات ومبادئ قضائية منشورة لدى المحكمة العليا الموريتانية. هذه المصادر مستقلة عن القوانين ولا تظهر في نتائج البحث عن المواد. القوائم أدناه لا تمثّل حصراً لكل قرارات المحكمة.</p>\n<ul>\n<li><a href=\"https://www.coursupreme.mr/documents/list/inst/1/categ/1/idcateg/32/idcategNiv1/6\" target=\"_blank\" rel=\"noopener\">فهرس قرارات ومبادئ المحكمة العليا</a></li>\n<li><a href=\"https://www.coursupreme.mr/documents/list/inst/1/categ/8/idcateg/11/idcategNiv1/0\" target=\"_blank\" rel=\"noopener\">أعداد مجلة المحكمة العليا</a></li>\n<li><a href=\"https://www.coursupreme.mr/Docscomm/index/page/3\" target=\"_blank\" rel=\"noopener\">قرارات الغرفة التجارية: صفحة من الفهرس الرسمي</a></li>\n</ul>\n</details>");
+  }
+  window.addEventListener('hashchange',addJurisprudenceSources);
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',addJurisprudenceSources);
+  else addJurisprudenceSources();
 })();
