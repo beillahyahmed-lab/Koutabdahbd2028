@@ -140,136 +140,123 @@ const BOOKS=[
 {id:'ar-iltizamat',n:'قانون الالتزامات والعقود',arts:853,pdf:'https://www.coursupreme.mr/docs/7Codedesobligationsetcontrats.pdf'},
 {id:'ar-tijara',n:'مجموع النصوص التجارية',arts:869},
 {id:'ar-hala',n:'مدونة الحالة المدنية',arts:73,pdf:'https://www.coursupreme.mr/docs/loi0032011.pdf'}];
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ً-ْٰ]/g,'').replace(/ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu,'').replace(/ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).toLowerCase();
 const num=n=>new Intl.NumberFormat('ar-u-nu-arab').format(n);
-const store={}; // tome -> articles
-const loaded=()=>[...TOMES.filter(t=>store[t.t]).map(t=>({n:t.n,arts:store[t.t]})),...BOOKS.filter(b=>store[b.id]).map(b=>({n:b.n,arts:store[b.id]}))];
-function scopeText(){
-  const l=loaded();
-  if(!l.length) return 'نطاق البحث: لا نص محمّلاً بعد — اختر مجالاً أو نصاً أدناه لتحميله.';
-  const arts=l.reduce((s,x)=>s+x.arts.length,0);
-  return 'نطاق البحث: '+l.map(x=>x.n).join('، ')+' — '+num(arts)+' مادة محمّلة.';
+const files=[...TOMES.flatMap(t=>t.arFile?[{...t,id:t.arFile,group:'tomes'}]:(!AR_ONLY&&t.arts?[{...t,id:'tome-'+t.t,group:'tomes'}]:[])),...BOOKS.map(b=>({...b,group:'books'}))];
+const store=new Map(), pending=new Map(), selected=new Set(), indexes=new WeakMap();
+const scopeEl=document.getElementById('scope'),statusEl=document.getElementById('status'),qInput=document.getElementById('q');
+const go=document.getElementById('go'),results=document.getElementById('results'),more=document.getElementById('more');
+const PAGE=25;
+let hits=[],shown=0,lastTerms=[],searchWarning='',generation=0,lastQuery='';
+const articleKey=s=>s.split('-').map(v=>v.replace(/^0+(?=\d)/,'')).join('-');
+function parse(q){
+  const n=norm(q).replace(/[\u2010-\u2015\u2212]/g,'-');
+  const tokens=n.match(/[0-9]+(?:-[0-9]+)*|[\p{L}]+/gu)||[];
+  const k=tokens.indexOf('الماده'), k2=tokens.indexOf('ماده');
+  const prefix=[k,k2].find(i=>i>=0 && /^\d/.test(tokens[i+1]||''));
+  const pos=prefix===undefined?tokens.findIndex(x=>/^\d/.test(x)):prefix+1;
+  const article=pos<0?null:articleKey(tokens[pos]);
+  return {article,terms:tokens.filter((_,i)=>i!==pos&&i!==prefix)};
 }
-const scopeEl=document.getElementById('scope'), statusEl=document.getElementById('status');
-// user 127262921: tapping a selected chip again deselects it (removes the source from the search scope)
-function deselectSrc(id,btn){
-  if(!store[id]) return false;
-  delete store[id];
-  if(btn){btn.classList.remove('is-loaded');btn.setAttribute('aria-pressed','false');}
-  scopeEl.textContent=scopeText();
-  renderBrowse();
-  hits=[];shown=0;document.getElementById('results').innerHTML='';
-  const q=document.getElementById('q').value.trim();
-  if(q) search(q); else statusEl.textContent='';
-  return true;
+function updateScope(){
+  const names=files.filter(t=>selected.has(t.id)).map(t=>t.n);
+  scopeEl.textContent=names.length?'نطاق البحث: '+names.join('، ')+'.':'نطاق البحث: جميع النصوص العربية المفهرسة ('+num(files.length)+').';
+  if(!AR_ONLY&&!names.length) scopeEl.textContent='نطاق البحث: جميع النصوص المفهرسة ('+num(files.length)+').';
 }
-async function loadTome(tome,btn){
-  if(store[tome.t]){ deselectSrc(tome.t,btn); return; }
-  if(!tome.arts) return;
-  if(btn) btn.classList.add('is-loading');
-  statusEl.textContent='يجري تحميل '+tome.n+'…';
-  try{
-    const r=await fetch('laws/tome-'+tome.t+'.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    store[tome.t]=await r.json();
-    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');btn.setAttribute('aria-pressed','true');}
-    statusEl.textContent='';
-  }catch(e){statusEl.textContent='تعذر تحميل '+tome.n+' — تحقق من الاتصال وحاول مجدداً.';if(btn)btn.classList.remove('is-loading');}
-  scopeEl.textContent=scopeText();
-  renderBrowse();
+async function load(t){
+  if(store.has(t.id)) return store.get(t.id);
+  if(!pending.has(t.id)) pending.set(t.id,(async()=>{
+    try{
+      const response=await fetch('laws/'+t.id+'.json',{signal:AbortSignal.timeout(15000)});
+      if(!response.ok) throw new Error('index HTTP '+response.status);
+      const rows=await response.json();
+      if(!Array.isArray(rows)||!rows.length||!rows.every(a=>a&&typeof a.a==='string'&&typeof a.x==='string'&&(!AR_ONLY||a.lang==='ar'))) throw new Error('index format');
+      store.set(t.id,rows); return rows;
+    }finally{pending.delete(t.id);}
+  })());
+  return pending.get(t.id);
 }
-const tomesEl=document.getElementById('tomes');
-for(const t of TOMES){
-  if(AR_ONLY && !t.arFile) continue;
-  const b=document.createElement('button');
-  b.type='button';b.className='laws-tome';
-  if(t.arFile){
-    b.innerHTML=t.n+'<small>'+num(t.arts)+' مادة · بالعربية</small>';
-    b.addEventListener('click',()=>loadAr({id:t.arFile,n:t.n},b));
-    b.title='اضغط للتحميل والبحث — واضغط مجدداً لإلغاء التحديد';
-    b.setAttribute('aria-pressed','false');
-  }else if(t.arts){
-    b.innerHTML=t.n+'<small>'+num(t.arts)+' مادة</small>';
-    b.addEventListener('click',()=>loadTome(t,b));
-    b.title='اضغط للتحميل والبحث';
-  }else{
-    b.dataset.indexed='0';
-    b.innerHTML=t.n+' <small>بالعربية · <a href="'+t.pdf+'" target="_blank" rel="noopener">الملف الرسمي</a></small>';
-    b.title='هذا الكود متاح بالعربية؛ فهرسته في البحث قيد الإعداد';
+function refreshBrowse(){renderBrowse();}
+for(const t of files){
+  const b=document.createElement('button'); b.type='button';b.className='laws-tome';
+  b.append(document.createTextNode(t.n));
+  const detail=document.createElement('small'); detail.textContent=num(t.arts)+' مادة'+(t.id.startsWith('ar-')?' · بالعربية':''); b.append(detail);
+  b.title='اضغط لتحديد النص أو لإلغاء تحديده'; b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',async()=>{
+    if(selected.has(t.id)) selected.delete(t.id); else selected.add(t.id);
+    const on=selected.has(t.id); b.classList.toggle('is-loaded',on); b.setAttribute('aria-pressed',String(on));
+    updateScope(); refreshBrowse();
+    if(lastQuery) search(qInput.value.trim()||lastQuery);
+    else if(on){
+      const token=generation;
+      statusEl.textContent='يجري تحميل '+t.n+'…';
+      try{await load(t); if(token===generation&&selected.has(t.id))statusEl.textContent='';}
+      catch(_){if(token===generation&&selected.has(t.id))statusEl.textContent='تعذّر تحميل '+t.n+'. حاول البحث مجدّداً.';}
+      if(token===generation) refreshBrowse();
+    }else statusEl.textContent='';
+  });
+  document.getElementById(t.group).append(b);
+}
+document.getElementById('loadall')?.remove();
+const filters=document.createElement("details");filters.className="laws-panel";
+const filtersTitle=document.createElement("summary");filtersTitle.textContent="تحديد مراجع البحث (اختياري)";filtersTitle.style.cssText="cursor:pointer;font-weight:700";filters.append(filtersTitle);
+const tomeSection=document.getElementById("tomes").parentElement, bookSection=document.getElementById("books").parentElement;
+more.after(filters);filters.append(tomeSection,bookSection);
+function esc(s){return s.replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function marked(text,terms,excerpt=false){
+  if(!terms.length) return esc(excerpt&&text.length>260?text.slice(0,260)+'…':text);
+  const coords=[],ranges=[]; let n='',at=0;
+  for(const char of text){const piece=norm(char); n+=piece; for(let k=0;k<piece.length;k++) coords.push(at); at+=char.length;}
+  coords.push(at);
+  for(const w of new Set(terms)){
+    let i=-1;
+    while((i=n.indexOf(w,i+1))!==-1) ranges.push([coords[i],coords[i+w.length]]);
   }
-  tomesEl.appendChild(b);
-}
-const booksEl=document.getElementById('books');
-for(const bk of BOOKS){
-  const b=document.createElement('button');
-  b.type='button';b.className='laws-tome';
-  b.innerHTML=bk.n+'<small>'+num(bk.arts)+' مادة · بالعربية'+(bk.pdf?' · <a href="'+bk.pdf+'" target="_blank" rel="noopener">الملف الرسمي</a>':'')+'</small>';
-  b.title='اضغط للتحميل والبحث — واضغط مجدداً لإلغاء التحديد';
-  b.setAttribute('aria-pressed','false');
-  b.addEventListener('click',()=>loadAr(bk,b));
-  booksEl.appendChild(b);
-}
-async function loadAr(src,btn){
-  if(store[src.id]){ deselectSrc(src.id,btn); return; }
-  if(btn) btn.classList.add('is-loading');
-  statusEl.textContent='يجري تحميل '+src.n+'…';
-  try{
-    const r=await fetch('laws/'+src.id+'.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    store[src.id]=await r.json();
-    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');btn.setAttribute('aria-pressed','true');}
-    statusEl.textContent='';
-  }catch(e){statusEl.textContent='تعذر تحميل '+src.n+' — تحقق من الاتصال وحاول مجدداً.';if(btn)btn.classList.remove('is-loading');}
-  scopeEl.textContent=scopeText();
-  renderBrowse();
-}
-document.getElementById('loadall').addEventListener('click',async ev=>{
-  ev.target.disabled=true;
-  for(const t of TOMES){ if(t.arts&&!store[t.t]) await loadTome(t,null); }
-  [...tomesEl.children].forEach((b,i)=>{if(TOMES[i].arts&&store[TOMES[i].t])b.classList.add('is-loaded');});
-  ev.target.textContent='كل المجلدات المفهرسة محمّلة.';
-});
-const PAGE=25; let hits=[], shown=0;
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function snippet(text,terms){
-  const nt=norm(text); let pos=-1;
-  for(const w of terms){const p=nt.indexOf(w); if(p>=0&&(pos<0||p<pos)) pos=p;}
-  if(pos<0) pos=0;
-  const from=Math.max(0,pos-90), to=Math.min(text.length,pos+240);
-  return (from>0?'…':'')+text.slice(from,to)+(to<text.length?'…':'');
-}
-function highlight(html,terms){
-  let out=esc(html);
-  for(const w of terms){
-    if(!w) continue;
-    const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
-    out=out.replace(re,m=>'<mark>'+m+'</mark>');
+  ranges.sort((a,b)=>a[0]-b[0]);
+  const from=excerpt&&ranges.length?Math.max(0,ranges[0][0]-55):0;
+  const to=excerpt?Math.min(text.length,from+260):text.length;
+  let out=from?'…':'', p=from;
+  for(let i=0;i<ranges.length;i++){
+    let [a,b]=ranges[i];
+    while(i+1<ranges.length&&ranges[i+1][0]<b)b=Math.max(b,ranges[++i][1]);
+    if(a>=to)break;
+    if(b<=from)continue;
+    a=Math.max(from,a);b=Math.min(to,b);
+    out+=esc(text.slice(p,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';p=b;
   }
-  return out;
+  return out+esc(text.slice(p,to))+(to<text.length?'…':'');
 }
-function search(q){
-  const terms=norm(q).split(/\s+/).filter(Boolean);
-  hits=[];
-  if(!terms.length) return;
-  const isNum=/^[0-9]+$/.test(q.trim());
-  for(const t of loaded()){
-    for(const a of t.arts){
-      const hay=norm(a.x)+' '+norm(a.l)+' '+norm(a.c);
-      let ok=terms.every(w=>hay.includes(w));
-      if(!ok&&isNum&&a.a===q.trim()) ok=true;
-      if(ok) hits.push({a,t:{n:t.n,pdf:t.pdf},score:(isNum&&a.a===q.trim())?0:1});
+const highlight=(text,terms)=>marked(text,terms);
+const snippet=(text,terms)=>marked(text,terms,true);
+async function search(q){
+  const token=++generation, {article,terms}=parse(q);
+  lastQuery=q.trim();lastTerms=terms;hits=[];shown=0;searchWarning='';results.replaceChildren();more.hidden=true;
+  if(article===null&&!terms.length){statusEl.textContent='أدخل رقم المادة أو كلمات منها.';return;}
+  const scope=selected.size?files.filter(t=>selected.has(t.id)):files;
+  statusEl.textContent='يجري البحث في '+num(scope.length)+' من النصوص المفهرسة…';
+  const batches=await Promise.allSettled(scope.map(load));
+  if(token!==generation) return;
+  const missing=batches.filter(v=>v.status==='rejected').length;
+  if(missing) searchWarning=' تعذّر تحميل '+num(missing)+' من النصوص. أعد البحث للمحاولة مجدّداً.';
+  if(missing===scope.length){statusEl.textContent=searchWarning.trim();return;}
+  for(const [i,batch] of batches.entries()){
+    if(batch.status!=='fulfilled') continue;
+    for(const a of batch.value){
+      if(article!==null&&articleKey(norm(a.a))!==article)continue;
+      if(terms.length){
+        if(!indexes.has(a)) indexes.set(a,norm(a.x));
+        if(!terms.every(w=>indexes.get(a).includes(w)))continue;
+      }
+      hits.push({a,t:scope[i]});
     }
   }
-  hits.sort((x,y)=>x.score-y.score);
-  shown=0;
-  document.getElementById('results').innerHTML='';
-  renderMore(terms);
+  refreshBrowse();renderMore(terms);
 }
 function srcId(t){const tm=TOMES.find(x=>x.n===t.n);if(tm)return tm.arFile||('tome-'+tm.t);const bk=BOOKS.find(x=>x.n===t.n);return bk?bk.id:null;}
 function permalink(h){
-  const id=srcId(h.t); if(!id) return null;
+  const id=h.t.id; if(!id) return null;
   const standalone=/laws\.html$/.test(location.pathname);
-  const base=location.origin+location.pathname.replace(/index\.html$/,'');
+  const base=new URL('./', location.href).href;
   return standalone?(base+'laws.html#/c/'+id+'/'+encodeURIComponent(h.a.a)):(base+'index.html#library/c/'+id+'/'+encodeURIComponent(h.a.a));
 }
 function nbNotes(text){
@@ -288,18 +275,18 @@ function renderMore(terms){
     d.innerHTML='<div class="laws-meta"><span class="laws-chip">'+esc(h.t.n)+'</span>'+
       (h.a.l?'<span class="laws-law">'+esc(h.a.l)+'</span>':'')+
       '<span class="laws-art">المادة '+esc(h.a.a)+'</span></div>'+
-      '<p class="laws-snippet">'+highlight(snippet(h.a.x,terms),terms)+'</p>'+
+      '<p class="laws-snippet">'+snippet(h.a.x,terms)+'</p>'+
       '<details class="laws-full"><summary>النص الكامل للمادة</summary><div class="laws-fulltext" dir="'+(isAr?'rtl':'ltr')+'" style="text-align:'+(isAr?'right':'left')+'">'+full+'</div></details>'+
       (nb?'<div class="laws-nb"><b>التعديلات:</b> '+esc(nb.join(' · '))+'</div>':'')+
       '<p class="laws-link">'+(h.t.pdf?'<a href="'+h.t.pdf+'" target="_blank" rel="noopener">المصدر الرسمي</a> · ':'')+'<button type="button" class="laws-copy" data-link="'+esc(link||'')+'">نسخ رابط المادة</button></p>';
     box.appendChild(d);
   }
   document.getElementById('more').hidden=shown>=hits.length;
-  statusEl.textContent=hits.length?('وجدت '+num(hits.length)+' مادة مطابقة.'):'لا نتائج — جرّب مصطلحاً آخر أو حمّل مجلدات إضافية.';
+  statusEl.textContent=(hits.length?('وجدت '+num(hits.length)+' مادة مطابقة.'):'لا نتائج مطابقة.')+searchWarning;
 }
 function renderBrowse(){
   const box=document.getElementById('browse'); box.innerHTML='';
-  for(const t of loaded()){
+  for(const t of files.filter(t=>selected.has(t.id)&&store.has(t.id)).map(t=>({...t,arts:store.get(t.id)}))){
     const det=document.createElement('details'); det.className='laws-browse';
     const groups={};
     for(const a of t.arts){ const g=a.l||''; (groups[g]=groups[g]||[]).push(a); }
@@ -318,34 +305,32 @@ document.getElementById('results').addEventListener('click',async e=>{
   catch(_){const t=document.createElement('textarea');t.value=b.dataset.link;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();b.textContent='نُسخ الرابط ✓';}
   setTimeout(()=>{b.textContent='نسخ رابط المادة';},2000);
 });
-document.getElementById('go').addEventListener('click',()=>search(document.getElementById('q').value));
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search(e.target.value);});
-document.getElementById('more').addEventListener('click',()=>renderMore(norm(document.getElementById('q').value).split(/\s+/).filter(Boolean)));
-// permalink deep link: #/c/<src>/<article> (standalone) or #library/c/<src>/<article> (embedded)
+go.addEventListener('click',()=>search(qInput.value));
+qInput.addEventListener('keydown',e=>{if(e.key==='Enter')search(e.target.value);});
+more.addEventListener('click',()=>renderMore(lastTerms));
 async function openPermalink(){
-  const m=location.hash.match(/#(?:library\/)?c\/([^\/]+)\/(.+)$/);
-  if(!m) return false;
-  const id=decodeURIComponent(m[1]), artNo=decodeURIComponent(m[2]);
-  const tm=TOMES.find(x=>(x.arFile||('tome-'+x.t))===id), bk=BOOKS.find(x=>x.id===id);
-  statusEl.textContent='يجري فتح المادة '+artNo+'…';
+  const m=location.hash.match(/#(?:library\/|\/)?c\/([^/]+)\/(.+)$/);
+  if(!m)return;
+  const token=++generation;
   try{
-    if(tm){ tm.arFile?await loadAr({id:tm.arFile,n:tm.n},null):await loadTome(tm,null); }
-    else if(bk){ await loadAr(bk,null); }
-    else { statusEl.textContent='مصدر غير معروف: '+id; return true; }
-    const src=tm?(store[tm.arFile||tm.t]):(bk?store[bk.id]:null);
-    const art=(src||[]).find(a=>a.a===artNo);
-    if(!art){ statusEl.textContent='المادة '+artNo+' غير موجودة في الفهرس (قد يكون النص الرسمي أحدث).'; return true; }
-    hits=[{a:art,t:{n:tm?tm.n:bk.n,pdf:tm?tm.pdf:null},score:0}]; shown=0;
-    document.getElementById('results').innerHTML='';
-    renderMore([art.a]);
-    const first=document.querySelector('.laws-result details'); if(first) first.open=true;
-    document.getElementById('results').scrollIntoView({behavior:'smooth'});
+    const id=decodeURIComponent(m[1]), artNo=decodeURIComponent(m[2]);
+    const t=files.find(x=>x.id===id);
+    if(!t){ statusEl.textContent='هذا المصدر غير متاح في الفهرس الحالي.'; return; }
+    statusEl.textContent='يجري فتح المادة '+artNo+'…';
+    const arts=await load(t);
+    if(token!==generation) return;
+    const art=arts.find(a=>a.a===artNo);
+    if(!art){statusEl.textContent='المادة '+artNo+' غير موجودة في الفهرس.';return;}
+    hits=[{a:art,t}]; shown=0; lastTerms=[]; searchWarning='';
+    results.replaceChildren(); renderMore(lastTerms);
+    const first=results.querySelector('details'); if(first) first.open=true;
+    results.scrollIntoView({behavior:'smooth'});
     statusEl.textContent='مادة واحدة بالرابط المباشر.';
-  }catch(e){ statusEl.textContent='تعذر فتح الرابط.'; }
-  return true;
+  }catch(e){if(token===generation) statusEl.textContent='تعذر فتح الرابط.';}
 }
-(async()=>{ if(!(await openPermalink())) loadAr(BOOKS[1],[...booksEl.children][1]); })();
-
+updateScope();
+if(/laws\.html$/.test(location.pathname)) window.addEventListener("hashchange",openPermalink);
+openPermalink();
 })();
 </script>
 </body>
