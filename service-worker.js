@@ -4,12 +4,12 @@
    - الأيقونات وملفات الواجهة: تُخزَّن عند أول استخدام.
    - ملفات PDF: لا تُخزَّن تلقائياً أبداً (تُحمَّل من الإنترنت عند الفتح).
      ويمكن لاحقاً تخزين كتاب بعينه عبر رسالة CACHE_PDF من الصفحة. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PREFIX = 'mlp-pwa-';
 const CACHE = PREFIX + VERSION;
 const BOOKS = 'mlp-books';   // كاش مستقل للكتب المحفوظة: لا يُمسح عند رفع الإصدار
 const ROOT = new URL('./', self.location.href);          // مجلد المشروع /Koutabdahbd2028/
-const CORE = ['./', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'apple-touch-icon.png'];
+const CORE = ['./', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -61,12 +61,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith((async () => {        // بقية الملفات (أيقونات، css، js، json): النسخة المخزنة فوراً مع تحديثها في الخلفية
-    const cache = await caches.open(CACHE);
-    const cached = await cache.match(req);
-    const fresh = fetch(req).then((res) => { if (res && res.ok && res.status === 200) cache.put(req, res.clone()); return res; }).catch(() => null);
-    return cached || (await fresh) || Response.error();
-  })());
+  // Legal texts and their UI must prefer fresh copies while online.
+  if (url.pathname.startsWith(new URL('laws/', ROOT).pathname) || url.pathname === new URL('cpp-sources.js', ROOT).pathname) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const key = new URL(url.pathname, ROOT);
+      try {
+        const response = await fetch(req, { cache: 'no-cache' });
+        if (response.ok) await cache.put(key, response.clone()).catch(() => {});
+        return response;
+      } catch (_) {
+        return (await cache.match(key)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  const cache = caches.open(CACHE);
+  const network = fetch(req).catch(() => null);
+  event.waitUntil(Promise.all([cache, network]).then(([c, res]) => res?.ok ? c.put(req, res.clone()) : null).catch(() => {}));
+  event.respondWith((async () => (await (await cache).match(req)) || (await network) || Response.error())());
 });
 
 // تخزين كتاب PDF محدد للاستخدام دون إنترنت (يُستدعى لاحقاً من الصفحة): navigator.serviceWorker.controller.postMessage({type:'CACHE_PDF', url:'pdfs/كتاب.pdf'})
