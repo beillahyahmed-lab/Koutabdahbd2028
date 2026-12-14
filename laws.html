@@ -151,15 +151,28 @@ function scopeText(){
   return 'نطاق البحث: '+l.map(x=>x.n).join('، ')+' — '+num(arts)+' مادة محمّلة.';
 }
 const scopeEl=document.getElementById('scope'), statusEl=document.getElementById('status');
+// user 127262921: tapping a selected chip again deselects it (removes the source from the search scope)
+function deselectSrc(id,btn){
+  if(!store[id]) return false;
+  delete store[id];
+  if(btn){btn.classList.remove('is-loaded');btn.setAttribute('aria-pressed','false');}
+  scopeEl.textContent=scopeText();
+  renderBrowse();
+  hits=[];shown=0;document.getElementById('results').innerHTML='';
+  const q=document.getElementById('q').value.trim();
+  if(q) search(q); else statusEl.textContent='';
+  return true;
+}
 async function loadTome(tome,btn){
-  if(store[tome.t]||!tome.arts) return;
+  if(store[tome.t]){ deselectSrc(tome.t,btn); return; }
+  if(!tome.arts) return;
   if(btn) btn.classList.add('is-loading');
   statusEl.textContent='يجري تحميل '+tome.n+'…';
   try{
     const r=await fetch('laws/tome-'+tome.t+'.json');
     if(!r.ok) throw new Error('HTTP '+r.status);
     store[tome.t]=await r.json();
-    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');}
+    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');btn.setAttribute('aria-pressed','true');}
     statusEl.textContent='';
   }catch(e){statusEl.textContent='تعذر تحميل '+tome.n+' — تحقق من الاتصال وحاول مجدداً.';if(btn)btn.classList.remove('is-loading');}
   scopeEl.textContent=scopeText();
@@ -173,7 +186,8 @@ for(const t of TOMES){
   if(t.arFile){
     b.innerHTML=t.n+'<small>'+num(t.arts)+' مادة · بالعربية</small>';
     b.addEventListener('click',()=>loadAr({id:t.arFile,n:t.n},b));
-    b.title='اضغط للتحميل والبحث — نص عربي';
+    b.title='اضغط للتحميل والبحث — واضغط مجدداً لإلغاء التحديد';
+    b.setAttribute('aria-pressed','false');
   }else if(t.arts){
     b.innerHTML=t.n+'<small>'+num(t.arts)+' مادة</small>';
     b.addEventListener('click',()=>loadTome(t,b));
@@ -190,19 +204,20 @@ for(const bk of BOOKS){
   const b=document.createElement('button');
   b.type='button';b.className='laws-tome';
   b.innerHTML=bk.n+'<small>'+num(bk.arts)+' مادة · بالعربية'+(bk.pdf?' · <a href="'+bk.pdf+'" target="_blank" rel="noopener">الملف الرسمي</a>':'')+'</small>';
-  b.title='اضغط للتحميل والبحث';
+  b.title='اضغط للتحميل والبحث — واضغط مجدداً لإلغاء التحديد';
+  b.setAttribute('aria-pressed','false');
   b.addEventListener('click',()=>loadAr(bk,b));
   booksEl.appendChild(b);
 }
 async function loadAr(src,btn){
-  if(store[src.id]) return;
+  if(store[src.id]){ deselectSrc(src.id,btn); return; }
   if(btn) btn.classList.add('is-loading');
   statusEl.textContent='يجري تحميل '+src.n+'…';
   try{
     const r=await fetch('laws/'+src.id+'.json');
     if(!r.ok) throw new Error('HTTP '+r.status);
     store[src.id]=await r.json();
-    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');}
+    if(btn){btn.classList.remove('is-loading');btn.classList.add('is-loaded');btn.setAttribute('aria-pressed','true');}
     statusEl.textContent='';
   }catch(e){statusEl.textContent='تعذر تحميل '+src.n+' — تحقق من الاتصال وحاول مجدداً.';if(btn)btn.classList.remove('is-loading');}
   scopeEl.textContent=scopeText();
