@@ -9,4 +9,31 @@
   window.addEventListener('hashchange', addCppSources);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCppSources);
   else addCppSources();
+  const additional = "<details class=\"laws-panel\" aria-labelledby=\"extra-arabic-sources-title\">\n<summary id=\"extra-arabic-sources-title\" style=\"cursor:pointer;font-weight:700\">الجمعيات والهيئات والشبكات: النص الرسمي</summary>\n<p>القانون رقم <bdi>2021-004</bdi> بتاريخ ١٠ فبراير ٢٠٢١. ألغت مادته ٧٢ قانون الجمعيات لسنة ١٩٦٤. يفتح الرابط النص المنشور في الجريدة الرسمية؛ مواده ليست مفهرسة في البحث بعد.</p>\n<p><a style=\"text-decoration:underline\" href=\"https://msgg.gov.mr/JO-AR/2021/mauritanie-jo-2021-1482-ar.pdf#page=4\" target=\"_blank\" rel=\"noopener\">الجريدة الرسمية، العدد ١٤٨٢، ص ١٦٤–١٧٣</a></p>\n</details>";
+  const referenceBooks = [["مدونة الشغل", "https://www.coursupreme.mr/docs/code-travail-ar.pdf"], ["مدونة الأحوال الشخصية", "https://www.coursupreme.mr/docs/code-satuts-civil-ar.pdf"]];
+  function addArabicReferences() {
+    const search = document.querySelector('.laws-page .laws-searchbox');
+    if (!search || document.getElementById('extra-arabic-sources-title')) return;
+    search.insertAdjacentHTML('beforebegin', additional);
+    const links = document.createElement('ul');
+    links.setAttribute('aria-label', 'روابط النصوص الأصلية');
+    document.getElementById('books').after(links);
+    for (const [title, href] of referenceBooks) {
+      const book = [...document.querySelectorAll('.laws-page #books > button')].find(b => b.firstChild?.textContent.trim() === title);
+      if (!book) continue;
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'النص الأصلي لدى المحكمة العليا';
+      a.setAttribute('aria-label', a.textContent + ': ' + title);
+      a.style.cssText = 'font-size:.82em;text-decoration:underline;line-height:1.4;padding:.4rem .2rem';
+      const item = document.createElement('li');
+      item.append(document.createTextNode(title + ': '), a);
+      links.append(item);
+    }
+  }
+  window.addEventListener('hashchange', addArabicReferences);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArabicReferences);
+  else addArabicReferences();
 })();
