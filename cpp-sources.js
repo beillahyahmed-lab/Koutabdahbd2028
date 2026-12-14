@@ -9,7 +9,7 @@
   window.addEventListener('hashchange', addCppSources);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCppSources);
   else addCppSources();
-  const additional = "<details class=\"laws-panel\" aria-labelledby=\"extra-arabic-sources-title\">\n<summary id=\"extra-arabic-sources-title\" style=\"cursor:pointer;font-weight:700\">الجمعيات والهيئات والشبكات: النص الرسمي</summary>\n<p>القانون رقم <bdi>2021-004</bdi> بتاريخ ١٠ فبراير ٢٠٢١. ألغت مادته ٧٢ قانون الجمعيات لسنة ١٩٦٤. يفتح الرابط النص المنشور في الجريدة الرسمية؛ مواده ليست مفهرسة في البحث بعد.</p>\n<p><a style=\"text-decoration:underline\" href=\"https://msgg.gov.mr/JO-AR/2021/mauritanie-jo-2021-1482-ar.pdf#page=4\" target=\"_blank\" rel=\"noopener\">الجريدة الرسمية، العدد ١٤٨٢، ص ١٦٤–١٧٣</a></p>\n</details>";
+  const additional = "<details class=\"laws-panel\" aria-labelledby=\"extra-arabic-sources-title\">\n<summary id=\"extra-arabic-sources-title\" style=\"cursor:pointer;font-weight:700\">الجمعيات والهيئات والشبكات: النص الرسمي</summary>\n<p>القانون رقم <bdi>2021-004</bdi> بتاريخ ١٠ فبراير ٢٠٢١. ألغت مادته ٧٢ قانون الجمعيات لسنة ١٩٦٤. يفتح الرابط النص المنشور في الجريدة الرسمية؛ يمكن العثور على المادة برقمها أدناه. البحث في نص المواد غير متاح بعد.</p>\n<p><a style=\"text-decoration:underline\" href=\"https://msgg.gov.mr/JO-AR/2021/mauritanie-jo-2021-1482-ar.pdf#page=4\" target=\"_blank\" rel=\"noopener\">الجريدة الرسمية، العدد ١٤٨٢، ص ١٦٤–١٧٣</a></p>\n</details>";
   const referenceBooks = [["مدونة الشغل", "https://www.coursupreme.mr/docs/code-travail-ar.pdf"], ["مدونة الأحوال الشخصية", "https://www.coursupreme.mr/docs/code-satuts-civil-ar.pdf"]];
   function addArabicReferences() {
     const search = document.querySelector('.laws-page .laws-searchbox');
@@ -220,4 +220,41 @@
   window.addEventListener('hashchange', simplifyWindows);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', simplifyWindows);
   else simplifyWindows();
+  function addGazetteLookups() {
+    const refs=document.querySelector('.legal-references');
+    if (!refs || refs.querySelector('#insurance-sources')) return;
+    const association=refs.querySelector('#extra-arabic-sources-title').closest('details');
+    const form=document.createElement('form');
+    form.innerHTML='<label for="association-article">العثور على المادة في الجريدة الرسمية</label><div class="assoc-input"><input id="association-article" type="text" inputmode="numeric" maxlength="3" required placeholder="رقم المادة (١–٧٣)"><button type="submit">ابحث</button></div><p class="assoc-result" aria-live="polite"></p>';
+    const pages=[[2,4],[8,5],[15,6],[24,7],[30,8],[39,9],[45,10],[55,11],[70,12],[73,13]];
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const s=form.querySelector('input').value.trim().replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632)));
+      const n=Number(s), out=form.querySelector('.assoc-result');
+      out.replaceChildren();
+      if(!/^\d{1,2}$/.test(s)||n<1||n>73){out.textContent='اكتب رقم مادة من ١ إلى ٧٣.';return;}
+      const page=pages.find(([last])=>n<=last)[1];
+      const a=document.createElement('a');
+      a.href='https://msgg.gov.mr/JO-AR/2021/mauritanie-jo-2021-1482-ar.pdf#page='+page;
+      a.target='_blank';a.rel='noopener';
+      const fmt=new Intl.NumberFormat('ar-u-nu-arab');
+      a.textContent='المادة '+fmt.format(n)+' في الجريدة الرسمية (ص '+fmt.format(160+page)+')';out.append(a);
+    });
+    association.append(form);
+    const insurance=document.createElement('details'); insurance.id='insurance-sources';insurance.className='laws-panel';
+    insurance.innerHTML=`<summary>مدونة التأمينات: النص الأصلي وتعديلاته</summary>
+<p>النص الأصلي والتعديلان اللذان يوردهما التجميع الحكومي المحيّن حتى ١ يناير ٢٠٢٦. روابط للقراءة، لا تمثّل نصاً عربياً موحّداً ولا تدخل في نتائج البحث.</p>
+<ul class="legal-reference-list">
+<li><a href="https://msgg.gov.mr/JO-AR/1993/mauritanie-jo-1993-812-ar.pdf" target="_blank" rel="noopener">قانون التأمينات رقم ٩٣-٠٤٠ (الجريدة الرسمية، العدد ٨١٢)</a></li>
+<li><a href="https://msgg.gov.mr/JO-AR/2007/mauritanie-jo-2007-1144-ar.pdf#page=25" target="_blank" rel="noopener">الأمر القانوني رقم ٢٠٠٧-٠٢٦ المعدّل (العدد ١١٤٤، ص ٥٧٣)</a></li>
+<li><a href="https://msgg.gov.mr/JO-AR/2011/mauritanie-jo-2011-1252-ar.pdf#page=4" target="_blank" rel="noopener">القانون رقم ٢٠١١-٠٤٧ بشأن تعويض ضحايا حوادث السير (العدد ١٢٥٢، ص ١٠٧٢)</a></li>
+</ul>`;
+    association.after(insurance);
+  }
+  const lookupStyles = document.createElement('style');
+  lookupStyles.textContent = '.laws-page .assoc-input{display:flex;gap:.45rem;flex-wrap:wrap;margin-block:.35rem}.laws-page .assoc-input input,.laws-page .assoc-input button{min-height:44px;border:1px solid var(--hairline);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;padding:.3rem .55rem}.laws-page .assoc-input input{width:min(100%,12rem)}.laws-page .assoc-input button{cursor:pointer}.laws-page .assoc-result:empty{display:none}';
+  document.head.append(lookupStyles);
+  window.addEventListener('hashchange',addGazetteLookups);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addGazetteLookups);
+  else addGazetteLookups();
 })();
