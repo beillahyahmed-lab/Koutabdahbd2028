@@ -415,6 +415,34 @@ main{min-height:60vh}
 .course-video .video-choice[data-result="correct"]{background:var(--green-soft);border-color:var(--green)}
 .course-video .video-choice[data-result="wrong"]{background:var(--warn-bg);border-color:var(--warn-ink);color:var(--warn-ink)}
 .course-video .video-score{font-weight:700;color:var(--green)}
+
+/* Compact task navigation and home. No changes to the content routes. */
+.site-head .menu-btn{display:inline-flex;gap:.45rem;color:var(--green);font:inherit;font-weight:700;padding:0 .65rem;min-height:44px}
+.site-head .bars,.site-head .bars::before,.site-head .bars::after{width:16px;height:2px}
+.primary-nav{background:var(--green);color:white}
+.primary-nav>.wrap{display:flex;align-items:stretch;gap:.12rem}
+.primary-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:.25rem .8rem;color:#fff;font-weight:700;text-align:center;border-bottom:3px solid transparent}
+.primary-nav a:hover,.primary-nav a[aria-current="page"]{background:#ffffff20;border-bottom-color:var(--gold-2,#d3b673)}
+.primary-nav a:focus-visible{outline:2px solid white;outline-offset:-4px}
+.more-nav{display:none;position:absolute;inset-inline:0;inset-block-start:100%;background:var(--green);max-height:min(62vh,420px);overflow:auto;box-shadow:0 8px 15px #12242a33}
+.more-nav.open{display:block}
+.more-nav .nav-list{flex-wrap:wrap}
+.start-home{padding:clamp(1.35rem,4vw,3.25rem) 0}
+.start-home h1{margin:0;font-size:clamp(1.45rem,4vw,2.35rem);line-height:1.45}
+.start-lead{margin:.35rem 0 1.15rem;color:var(--muted)}
+.start-links{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.start-card{display:flex;align-items:center;justify-content:space-between;gap:.8rem;height:100%;padding:clamp(.8rem,2vw,1.3rem);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--green);text-decoration:none}
+.start-card:hover{background:var(--green-soft);border-color:var(--green)}
+.start-card h2{font-size:1.1rem;margin:0 0 .18rem;color:var(--green)}
+.start-card p{font-size:.95rem;color:var(--muted);margin:0}
+.start-card>span{font-size:1.25rem;font-weight:700}
+.start-extra{margin:1rem 0;color:var(--green)}
+.start-extra summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+.start-extra ul{display:flex;flex-wrap:wrap;gap:.15rem 1rem;list-style:none;padding:0;margin:.3rem 0}
+.start-extra a{display:flex;min-height:44px;align-items:center;text-decoration:underline}
+@media(max-width:700px){.start-links{grid-template-columns:1fr;gap:.55rem}.start-extra ul{display:block}.start-extra li{border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.site-head .head-top{gap:.4rem}.site-head .brand{gap:.35rem}.site-head .brand svg{width:34px;height:34px}.site-head .brand-text small{display:none}.site-head .menu-btn{font-size:.82rem;padding-inline:.45rem}.primary-nav>.wrap{width:100%}.primary-nav a{flex:1;padding-inline:.15rem;font-size:.86rem}}
+
 </style>
 
 <style id="pulaar-audio-styles">
@@ -509,33 +537,23 @@ h1{margin:0 0 8px;font-size:1.7em}
       <button class="btn btn-green" type="submit">بحث</button>
     </form>
     <button class="btn btn-gold install-btn" id="installBtn" type="button" hidden aria-haspopup="dialog" aria-label="تثبيت التطبيق"><span aria-hidden="true">⬇</span> <span class="install-txt">تثبيت التطبيق</span></button>
-    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav"><span class="bars" aria-hidden="true"></span><span class="sr">القائمة</span></button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav"><span class="bars" aria-hidden="true"></span><span class="menu-label">المزيد</span></button>
   </div>
-  <nav class="site-nav" id="mainNav" aria-label="الأقسام الرئيسية">
+  <nav class="primary-nav" aria-label="الأقسام الرئيسية">
+    <div class="wrap">
+      <a href="#library" data-sec="library">القوانين</a>
+      <a href="#institute" data-sec="institute">بوابة المعهد</a>
+      <a href="clerk-lab.html">مختبر كاتب الضبط</a>
+    </div>
+  </nav>
+  <nav class="site-nav more-nav" id="mainNav" aria-label="المزيد من أقسام المنصة">
     <ul class="wrap nav-list">
       <li><a href="#home" data-sec="home">الرئيسية</a></li>
-      <li class="has-sub">
-        <a href="#institute" data-sec="institute">بوابة المعهد</a>
-        <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-institute"><span class="sr">القائمة الفرعية لبوابة المعهد</span><span aria-hidden="true">▾</span></button>
-        <ul class="sub" id="sub-institute">
-          <li><a href="#institute/subjects">مواد الفصل الأول</a></li>
-          <li><a href="#institute/timetable">الجدول الدراسي</a></li>
-          <li><a href="#institute/teachers">هيئة التدريس</a></li>
-        </ul>
-      </li>
-      <li><a href="#library" data-sec="library">النافذة القانونية</a></li>
-      <li><a href="clerk-lab.html">مختبر كاتب الضبط</a></li>
       <li><a href="#articles" data-sec="articles">المقالات</a></li>
       <li><a href="#quizzes" data-sec="quizzes">الاختبارات والتدريب</a></li>
       <li><a href="#archive" data-sec="archive">أرشيف الدفعات</a></li>
-      <li class="has-sub">
-        <a href="#search" data-sec="search">البحث ودليل المنصة</a>
-        <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-search"><span class="sr">القائمة الفرعية للبحث والدليل</span><span aria-hidden="true">▾</span></button>
-        <ul class="sub" id="sub-search">
-          <li><a href="#guide">دليل المنصة</a></li>
-          <li><a href="#guide/g-search">كيف أبحث؟</a></li>
-        </ul>
-      </li>
+      <li><a href="#search" data-sec="search">بحث المنصة</a></li>
+      <li><a href="#guide" data-sec="guide">دليل الاستخدام</a></li>
     </ul>
   </nav>
 </header>
@@ -1191,62 +1209,22 @@ h1{margin:0 0 8px;font-size:1.7em}
 
   /* ---------- الرئيسية ---------- */
   function viewHome() {
-    var n = counts(), subs = d.semester.subjects.filter(isConfirmed);
-    var seal = el("div", { "class": "hero-seal" }); seal.innerHTML = '<svg role="img" aria-label="رمز المنصة"><use href="#emblem"/><\/svg>';
-    seal.appendChild(el("span", { text: "علم · مهنة · أمانة" }));
-    var hero = el("section", { "class": "home-hero", "aria-labelledby": "homeTitle" }, [el("div", { "class": "wrap" }, [
-      el("div", {}, [
-        el("span", { "class": "kicker", text: "منصة قانونية موريتانية" }),
-        (function () { var h = el("h1", { id: "homeTitle" }); h.appendChild(txt("معرفة قانونية موثقة.. ")); h.appendChild(el("span", { "class": "gold", text: "وذاكرة قضائية مستدامة" })); return h; })(),
-        el("p", { text: "منصة تجمع دروس التكوين والمراجع القانونية والاختبارات وأرشيف الدفعات في مكان واحد منظَّم، ليصل كل متعلّم وممارس إلى ما يحتاجه بسهولة." }),
-        el("div", { "class": "actions" }, [
-          el("a", { "class": "btn btn-gold", href: "#institute", text: "ادخل إلى بوابة المعهد ←" }),
-          el("a", { "class": "btn btn-ghost", href: "#library", text: "النافذة القانونية" })])]),
-      seal])]);
-
-    function q(kc, icon, title, text, stat, href) {
-      var a = el("a", { "class": "qcard", href: href, style: "--kc:" + kc }, [el("span", { "class": "ico" }, [svgIcon(ICON[icon])]),
-        el("h3", { text: title }), el("p", { text: text }), el("p", { "class": "stat-line", text: stat }), el("span", { "class": "go", text: "افتح القسم ←" })]);
-      return a;
+    function entry(title, detail, href) {
+      return el("li", {}, [el("a", { href: href, "class": "start-card" }, [el("div", {}, [el("h2", { text: title }), el("p", { text: detail })]), el("span", { "aria-hidden": "true", text: "←" })])]);
     }
-    var quick = el("section", { "aria-label": "وصول سريع" }, [el("div", { "class": "wrap" }, [el("div", { "class": "quick" }, [
-      q("var(--c-subject)", "institute", "بوابة المعهد", "دروس الفصل الأول وهيئة التدريس والجدول الدراسي.", n.subjects + " مادة · " + lessonsText(n.lessons), "#institute"),
-      q("var(--c-doc)", "library", "النافذة القانونية", "قوانين ومراسيم ونصوص ومراجع موثقة المصدر.", n.docs ? docsText(n.docs) : "لا وثائق منشورة بعد", "#library"),
-      q("var(--c-summary)", "articles", "المقالات", "مقالات من مقدمة وعرض وخاتمة مرتبطة بالدروس.", (PLAT.articles || []).length ? (PLAT.articles || []).length + " مقالة (مسودة للمراجعة)" : "لا مقالات منشورة بعد", "#articles"),
-      q("var(--c-quiz)", "quizzes", "الاختبارات والتدريب", "أسئلة QCM مرتبطة بالدروس مع تصحيح مفسَّر.", n.quizzes ? n.quizzes + " سؤالاً (مسودة للمراجعة)" : "لا اختبارات منشورة بعد", "#quizzes"),
-      q("var(--c-lesson)", "archive", "أرشيف الدفعات", "ذاكرة الدفعات ووثائقها وتجاربها.", "دفعة " + PLAT.archive.batches.map(function (b) { return b.id; }).join("، "), "#archive")])])]);
-
-    var preview = el("section", { "class": "section", "aria-labelledby": "prevTitle" }, [el("div", { "class": "wrap" }, [
-      el("span", { "class": "eyebrow", text: "معاينة بوابة المعهد" }), el("h2", { "class": "sec-title", id: "prevTitle", text: "مواد الفصل الأول" }),
-      el("p", { "class": "lead", text: "المعهد العالي للقضاء والمهن القضائية — بوابة دروس كتاب الضبط. " + n.subjects + " مادة معتمدة، منها " + n.withLessons + " لها دروس منشورة حالياً." }),
-      el("ul", { "class": "mini-list" }, subs.map(function (s) {
-        var c = subjectCounts(s.id).lessons.length;
-        return el("li", {}, [el("a", { href: R.subject(s.id) }, [txt(s.name), c ? el("span", { "class": "n", text: c }) : null])]);
-      })),
-      el("div", { "class": "actions" }, [el("a", { "class": "btn btn-green", href: "#institute/subjects", text: "عرض كل المواد" }), el("a", { "class": "btn btn-line", href: "#institute/timetable", text: "الجدول الدراسي" })])])]);
-
-    var latestL = d.semester.lessons.slice().sort(function (a, b) { return parseInt(b.id.slice(-2), 10) - parseInt(a.id.slice(-2), 10); }).slice(0, 3);
-    function lblock(title, kc, kids) { return el("div", { "class": "card", style: "border-top:4px solid " + kc }, [el("h3", { text: title })].concat(kids)); }
-    var latest = el("section", { "class": "section alt", "aria-labelledby": "latestTitle" }, [el("div", { "class": "wrap" }, [
-      el("span", { "class": "eyebrow", text: "المحتوى المنشور" }), el("h2", { "class": "sec-title", id: "latestTitle", text: "آخر ما أُضيف" }),
-      el("p", { "class": "lead", text: "تُعرض هنا بيانات موجودة فعلاً فقط. لا تواريخ نشر مسجّلة، لذا يُرتَّب الأحدث بحسب رقم الإدراج." }),
-      el("div", { "class": "grid" }, [
-        lblock("آخر الدروس المضافة", "var(--c-lesson)", latestL.map(function (l) {
-          return el("a", { "class": "result", href: R.lesson(l.id) }, [el("div", { "class": "t", text: l.title }), el("div", { "class": "m", text: d.S[l.subjectId].name })]);
-        })),
-        lblock("آخر الوثائق القانونية", "var(--c-doc)", PLAT.library.documents.length
-          ? PLAT.library.documents.slice(-3).map(function (x) { return el("a", { "class": "result", href: "#library/doc/" + x.id, text: x.title }); })
-          : [el("div", { "class": "empty", text: "لا توجد وثائق قانونية منشورة بعد." })]),
-        lblock("آخر الموارد المنشورة", "var(--c-section)", n.pdfs
-          ? [el("p", { "class": "t-subj", text: n.pdfs + " ملفات PDF تجمع دروس كل مادة (تجميع لنصوص الدروس)." }), el("a", { "class": "btn btn-line", href: "#institute/subjects", text: "تصفّح المواد" })]
-          : [el("div", { "class": "empty", text: "لا توجد موارد منشورة بعد." })])])])]);
-
-    var about = el("section", { "class": "section", "aria-labelledby": "aboutTitle" }, [el("div", { "class": "wrap" }, [el("div", { "class": "about-box" }, [
-      el("span", { "class": "eyebrow", text: "عن المنصة" }), el("h2", { "class": "sec-title", id: "aboutTitle", text: "رسالتنا" }),
-      el("p", { text: "تهدف المنصة إلى حفظ المعرفة القانونية الموثقة وتنظيمها، وتيسير الوصول إلى دروس التكوين والمراجع، وبناء ذاكرة مهنية تنتقل بين الدفعات." }),
-      el("div", { "class": "pill-row" }, ["توثيق المصدر", "تنظيم المحتوى", "سهولة الوصول", "قابلية التوسّع"].map(function (x) { return el("span", { "class": "tag", text: x }); })),
-      el("div", { "class": "actions" }, [el("a", { "class": "btn btn-green", href: "#guide", text: "دليل استخدام المنصة" })])])])]);
-    setTitle(""); setView(frag([hero, quick, preview, latest, about]));
+    var path = el("section", { "class": "start-home", "aria-labelledby": "homeTitle" }, [el("div", { "class": "wrap" }, [
+      el("h1", { id: "homeTitle", text: "القوانين والتكوين القضائي" }),
+      el("p", { "class": "start-lead", text: "ابحث في القانون، راجع دروسك، أو تدرّب على عمل كاتب الضبط." }),
+      el("ul", { "class": "start-links" }, [
+        entry("البحث في القوانين", "برقم المادة أو بكلمات من النص.", "#library"),
+        entry("دروس المعهد", "مواد الفصل الأول وملفات PDF لكل مادة عند توفرها.", "#institute/subjects"),
+        entry("مختبر كاتب الضبط", "تدريب عملي على ملف قضائي.", "clerk-lab.html")
+      ]),
+      el("details", { "class": "start-extra" }, [el("summary", { text: "المزيد من أقسام المنصة" }), el("ul", {}, [
+        ["المقالات", "#articles"], ["الاختبارات والتدريب", "#quizzes"], ["أرشيف الدفعات", "#archive"], ["بحث المنصة", "#search"], ["دليل الاستخدام", "#guide"]
+      ].map(function (item) { return el("li", {}, [el("a", { href: item[1], text: item[0] })]); }))])
+    ])]);
+    setTitle(""); setView(path);
   }
 
   /* ---------- بوابة المعهد ---------- */
@@ -1844,21 +1822,14 @@ function libraryEntries() {
   /* ---------- التوجيه والتنقل ---------- */
   var nav = document.getElementById("mainNav"), menuBtn = document.getElementById("menuBtn");
   function closeMenus(returnFocus) {
+    if (!nav.classList.contains("open")) return;
     nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false");
-    Array.prototype.forEach.call(nav.querySelectorAll(".has-sub.open"), function (li) {
-      li.classList.remove("open"); var b = li.querySelector(".sub-toggle"); if (b) { b.setAttribute("aria-expanded", "false"); if (returnFocus) b.focus(); }
-    });
+    if (returnFocus) menuBtn.focus();
   }
   menuBtn.addEventListener("click", function () { var o = nav.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o ? "true" : "false"); });
-  Array.prototype.forEach.call(nav.querySelectorAll(".sub-toggle"), function (b) {
-    b.addEventListener("click", function (e) {
-      e.stopPropagation(); var li = b.parentNode, o = !li.classList.contains("open"); closeMenus(false);
-      if (o) { li.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
-    });
-  });
   nav.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) closeMenus(false); });
-  document.addEventListener("click", function (e) { if (!nav.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)) closeMenus(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var open = nav.classList.contains("open") || nav.querySelector(".has-sub.open"); if (open) { closeMenus(true); if (nav.classList.contains("open")) menuBtn.focus(); } } });
+  document.addEventListener("click", function (e) { if (!nav.contains(e.target) && !menuBtn.contains(e.target)) closeMenus(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(true); });
 
   /* ---------- زر تثبيت التطبيق (PWA) ---------- */
   (function () {
@@ -1900,14 +1871,13 @@ function libraryEntries() {
     document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-install]"); if (a) { e.preventDefault(); act(); } });
     refresh();
   })();
-  window.addEventListener("resize", function () { if (window.innerWidth > 900) closeMenus(false); });
   document.getElementById("skipLink").addEventListener("click", function (e) { e.preventDefault(); main.focus(); });
   document.getElementById("headSearch").addEventListener("submit", function (e) {
     e.preventDefault(); var v = document.getElementById("hdrQ").value.trim(); location.hash = v ? "#search/" + encodeURIComponent(v) : "#search";
   });
 
   function setActive(sec) {
-    Array.prototype.forEach.call(nav.querySelectorAll("a[data-sec]"), function (a) {
+    Array.prototype.forEach.call(document.querySelectorAll(".site-head a[data-sec]"), function (a) {
       if (a.getAttribute("data-sec") === sec) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
   }
@@ -1939,7 +1909,7 @@ function libraryEntries() {
       else if (sec === "guide") { viewGuide(); anchor = kind; }
       else viewNotFound();
     } catch (e) { showError("تعذّر عرض هذه الصفحة: " + e.message); }
-    setActive(sec === "guide" ? "search" : sec);
+    setActive(sec);
     var activeSec = sec; document.documentElement.setAttribute("data-route", activeSec);
     if (anchor) {
       /* انتظر رسم المحتوى ثم مرِّر */
