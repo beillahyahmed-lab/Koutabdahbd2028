@@ -137,4 +137,87 @@
   window.addEventListener('hashchange',addJurisprudenceSources);
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',addJurisprudenceSources);
   else addJurisprudenceSources();
+  const layoutRules = document.createElement('style');
+  layoutRules.textContent = `
+    .laws-page .legal-heading {display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-block-end:.55rem}
+    .laws-page .legal-heading h1 {margin:0;font-size:clamp(1.35rem,4vw,1.95rem);line-height:1.4}
+    .laws-page .legal-heading .laws-theme {margin:0;font-size:.78rem;flex:none;padding-inline:.55rem}
+    .laws-page .laws-searchrow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem}
+    .laws-page .laws-searchrow #go {width:auto;white-space:nowrap}
+    .laws-page .laws-searchbox {padding-block:.25rem .5rem}
+    .laws-page .legal-references {margin-block:1.4rem .5rem}
+    .laws-page .legal-references>h2 {font-size:1.18rem;margin-block-end:.35rem}
+    .laws-page .legal-references summary {cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+    .laws-page .legal-references a {text-decoration:underline}
+    .laws-page .legal-references>details {scroll-margin-top:6rem}
+    .laws-page .legal-references .laws-src {margin:.35rem 0 0;font-size:.94rem}
+    .laws-page .legal-reference-list {padding-inline-start:1.4rem}
+    html[data-route] #app .page-hero {padding-block:clamp(18px,4vw,30px)}
+    html[data-route] #app .page-hero h1 {margin-block:.1rem .25rem}
+    #app .window-reading-note {margin-block-end:.7rem;color:var(--muted)}
+    #app .window-reading-note summary {cursor:pointer;font-weight:600;min-height:44px;align-content:center}
+    html[data-route] #app .page-hero p {max-inline-size:68ch;margin-block-end:0}
+    html[data-route] #app .page-hero .eyebrow[hidden] {display:none!important}
+    html[data-route="institute"] #app .hero {padding-block:clamp(17px,4vw,32px)}
+    html[data-route="institute"] #app .hero .wrap {row-gap:12px}
+    html[data-route="library"] #app:has(.legal-heading) > .page-hero {display:none}
+  `;
+  document.head.append(layoutRules);
+  function simplifyWindows() {
+    const app = document.getElementById('app');
+    for (const e of app?.querySelectorAll('.page-hero .eyebrow') || []) {
+      if (e.textContent.trim() === e.nextElementSibling?.textContent.trim()) e.hidden = true;
+    }
+    const route = (location.hash.slice(1).split('/')[0] || 'home');
+    const overview = location.hash.indexOf('/') === -1;
+    if (overview && app && !app.querySelector('.window-reading-note') && ['quizzes','articles'].includes(route)) {
+      const notice = app.querySelector('.section .notice');
+      if (notice && notice.textContent.includes('بانتظار المراجعة')) {
+        const info = document.createElement('details'); info.className='window-reading-note';
+        const label = document.createElement('summary'); label.textContent='محتوى تدريبي قيد المراجعة';
+        notice.before(info); info.append(label, notice);
+      }
+      const lead = app.querySelector('.page-hero p'); if (lead) lead.remove();
+    }
+    if (overview && route==='archive') {
+      const lead = app.querySelector('.page-hero p'); if (lead) lead.textContent='تصفّح الوثائق والموارد حسب الدفعة.';
+    }
+    if (route==='search') {
+      const lead=app.querySelector('.page-hero p'); if (lead) lead.remove();
+    }
+    const page = document.querySelector('.laws-page');
+    if (!page || page.querySelector('.legal-heading')) return;
+    const h = page.querySelector('h1'), search = page.querySelector('.laws-searchbox');
+    const theme = page.querySelector('.laws-theme'), source = page.querySelector('.laws-src');
+    const books = page.querySelector('#books')?.closest('section');
+    if (!h || !search || !theme || !books) return;
+    const header = document.createElement('div'); header.className='legal-heading'; h.before(header); header.append(h,theme);
+    h.textContent='البحث في القوانين';
+    page.querySelector('.laws-intro')?.remove();
+    page.querySelector('.laws-kicker')?.remove();
+    search.querySelector('#q').placeholder='رقم المادة أو كلمات منها';
+    const refs = document.createElement('section'); refs.className='legal-references'; refs.setAttribute('aria-labelledby','legal-references-title');
+    const title = document.createElement('h2'); title.id='legal-references-title'; title.textContent='المراجع القانونية'; refs.append(title);
+    const more=page.querySelector('#more'); more.after(refs);
+    const panel = id => document.getElementById(id)?.closest('details');
+    for (const id of ['cpp-sources-title','extra-arabic-sources-title','jurisprudence-title']) {
+      const item = panel(id); if (item) refs.append(item);
+    }
+    const additional = document.createElement('details'); additional.className='laws-panel';
+    additional.innerHTML = `<summary>مدونة التحكيم</summary><p>القانون رقم <bdi>2019-019</bdi>، ٢٩ أبريل ٢٠١٩. مرجع للقراءة، غير مفهرس في البحث.</p><ul class="legal-reference-list"><li><a target="_blank" rel="noopener" href="https://msgg.gov.mr/JO-AR/2019/mauritanie-jo-2019-1436-ar.pdf#page=83">النص المنشور في الجريدة الرسمية، العدد ١٤٣٦، ص ٢٩٧</a></li><li><a href="pdfs/mr-law-2019-019-arbitration-code.044b8a391109.pdf" target="_blank" rel="noopener">طبعة وزارة العدل ٢٠٢٤</a></li></ul>`;
+    refs.insertBefore(additional,panel('jurisprudence-title') || null);
+    if(source){
+      const provenance=document.createElement('details'); provenance.className='laws-panel';
+      const label=document.createElement('summary'); label.textContent='مصادر الفهرس وحدوده';
+      const govt=source.querySelector('a');
+      source.textContent='الفهرس وسيلة للبحث والتصفح. بعض النصوص مستخرجة آلياً من ملفات رسمية أو كتب قانونية. عند الاستشهاد بمادة، راجع النص الرسمي وأي تعديلات منشورة. ';
+      if(govt){govt.textContent='الأكواد المجمعة لدى الأمانة العامة للحكومة'; source.append(govt);}
+      provenance.append(label,source);refs.append(provenance);
+    }
+    const hiddenNote = app?.querySelector('p.scope-note');
+    if (hiddenNote && hiddenNote.textContent.includes('وثائق المكتبة الأخرى مخفية')) hiddenNote.parentElement.hidden=true;
+  }
+  window.addEventListener('hashchange', simplifyWindows);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', simplifyWindows);
+  else simplifyWindows();
 })();
