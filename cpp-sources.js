@@ -36,4 +36,46 @@
   window.addEventListener('hashchange', addArabicReferences);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addArabicReferences);
   else addArabicReferences();
+  const citations = [["intro", "المادة التمهيدية", "تقرر ضمانات المحاكمة العادلة وقرينة البراءة، وتبيّن أن الشك يفسر لصالح المتهم.", 15], ["1", "المادة الأولى", "تبيّن من يقيم الدعوى العمومية ويمارسها، ومتى يجوز للطرف المتضرر تحريكها.", 15], ["2", "المادة ٢", "تبيّن أساس طلب التعويض عن الضرر المباشر، وأن التخلي عن الدعوى المدنية لا يوقف الدعوى العمومية أو يعلقها، مع مراعاة الفقرة الثالثة من المادة ٦.", 15], ["3", "المادة ٣", "تجيز إقامة الدعوى المدنية والدعوى العمومية في الوقت نفسه أمام المحكمة نفسها، وتبيّن الأضرار التي يمكن طلب التعويض عنها.", 15], ["6-3", "المادة ٦، الفقرة الثالثة", "تبيّن حالات انقضاء الدعوى العمومية، ومنها سحب الشكوى عندما تكون الشكوى شرطاً لازماً للمتابعة.", 16]];
+  function addCitationLookup() {
+    const title = document.getElementById('cpp-sources-title');
+    if (!title || document.getElementById('cpp-citations')) return;
+    const panel = title.parentElement;
+    const lookup = document.createElement('section');
+    lookup.id = 'cpp-citations';
+    lookup.setAttribute('aria-label', 'إحالات مختبر كاتب الضبط');
+    const heading = document.createElement('h3');
+    heading.textContent = 'إحالات مختبر كاتب الضبط';
+    const notice = document.createElement('p');
+    notice.textContent = 'ملخصات تعليمية وإحالات إلى النص المنشور سنة ٢٠٠٧، وليست نقلاً حرفياً أو نصاً موحداً للقانون.';
+    lookup.append(heading, notice);
+    for (const [id, label, summary, page] of citations) {
+      const row = document.createElement('details');
+      row.className = 'laws-browse';
+      row.dataset.cite = id;
+      const key = document.createElement('summary');
+      key.textContent = label;
+      const desc = document.createElement('p');
+      desc.textContent = summary;
+      const a = document.createElement('a');
+      a.href = 'https://msgg.gov.mr/JO-AR/2007/mauritanie-jo-2007-1143-ar.pdf#page=' + page;
+      a.target = '_blank'; a.rel = 'noopener';
+      a.style.textDecoration = 'underline';
+      a.textContent = 'النص الأصلي في الجريدة الرسمية';
+      row.append(key, desc, a); lookup.append(row);
+    }
+    panel.append(lookup);
+    const id = new URLSearchParams(location.search).get('cpp-article');
+    const row = [...lookup.querySelectorAll('[data-cite]')].find(r => r.dataset.cite === id);
+    if (row) {
+      panel.open = true; row.open = true;
+      requestAnimationFrame(() => {
+        row.scrollIntoView({block:'center'});
+        row.firstElementChild.focus({preventScroll:true});
+      });
+    }
+  }
+  window.addEventListener('hashchange', addCitationLookup);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCitationLookup);
+  else addCitationLookup();
 })();
