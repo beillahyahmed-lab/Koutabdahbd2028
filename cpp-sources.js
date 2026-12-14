@@ -78,4 +78,56 @@
   window.addEventListener('hashchange', addCitationLookup);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCitationLookup);
   else addCitationLookup();
+  const darkStyle = document.createElement('style');
+  darkStyle.textContent = `
+    .laws-page .laws-theme { min-height:44px; border:1px solid var(--hairline); background:var(--card); color:var(--ink); cursor:pointer; font:inherit; border-radius:.55rem; padding:.3rem .85rem; margin-block-end:.45rem; }
+    .laws-page :is(a,button,input,summary):focus-visible { outline:3px solid var(--laws-focus,#83631d); outline-offset:3px; }
+    .laws-page a { text-underline-offset:.15em; }
+    .laws-page #q { color:var(--ink); min-width:0; }
+    .laws-page #q::placeholder { color:var(--muted); opacity:1; }
+    .laws-page .laws-tome { min-height:44px; }
+    .laws-page #go { color:var(--laws-on-accent,#fff); }
+    .laws-page mark { color:#1e210e; }
+    .laws-page .laws-searchbox { position:static; }
+    .laws-page [hidden] { display:none !important; }
+    .laws-page[data-laws-theme="dark"] { color-scheme:dark; --ink:#e5f0ea; --muted:#b3c8bf; --hairline:#637b70; --accent:#9de3c4; --accent-soft:#23483c; --paper:#101b18; --card:#192a24; --warn:#f2d588; --navy:#e0eee6; --laws-focus:#f5d382; --laws-on-accent:#10291e; color:var(--ink); background:var(--paper); border-radius:14px; }
+    .laws-page[data-laws-theme="dark"] :is(h1,h2,h3) {color:var(--ink);}
+    .laws-page[data-laws-theme="dark"] a {color:var(--accent);}
+    @media(prefers-reduced-motion:reduce){ html:has(.laws-page) {scroll-behavior:auto} }
+  `;
+  document.head.append(darkStyle);
+  const themeKey = 'legal-window-theme';
+  const preference = matchMedia('(prefers-color-scheme: dark)');
+  function readTheme() { try { return localStorage.getItem(themeKey); } catch(_) { return null; } }
+  function applyTheme(page, button, mode) {
+    page.dataset.lawsTheme = mode;
+    button.setAttribute('aria-pressed', String(mode === 'dark'));
+  }
+  function enhanceLawsAccess() {
+    const page=document.querySelector('.laws-page');
+    if (!page || page.querySelector('.laws-theme')) return;
+    const button = document.createElement('button');
+    button.className='laws-theme'; button.type='button'; button.textContent='الوضع الداكن';
+    const title = page.querySelector('h1');
+    title.after(button);
+    applyTheme(page, button, readTheme() || (preference.matches ? 'dark' : 'light'));
+    button.addEventListener('click', () => {
+      const mode = page.dataset.lawsTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(themeKey, mode); } catch(_) {}
+      applyTheme(page, button, mode);
+    });
+    const q=page.querySelector('#q');
+    q.placeholder='اكتب رقم المادة أو كلمات منها';
+    q.setAttribute('aria-describedby','scope');
+    const status=page.querySelector('#status');
+    status.setAttribute('role','status');
+    status.setAttribute('aria-atomic','true');
+  }
+  preference.addEventListener('change', () => {
+    const button=document.querySelector('.laws-page .laws-theme');
+    if(button && !readTheme()) applyTheme(button.closest('.laws-page'),button,preference.matches?'dark':'light');
+  });
+  window.addEventListener('hashchange', enhanceLawsAccess);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', enhanceLawsAccess);
+  else enhanceLawsAccess();
 })();
