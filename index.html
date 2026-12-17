@@ -453,6 +453,18 @@ main{min-height:60vh}
 .pulaar-practice bdi{font:700 1rem/1.45 system-ui,sans-serif;display:block;overflow-wrap:anywhere}.pulaar-practice .pulaar-gloss{display:block;font-size:.92rem}
 .pulaar-practice button{min-height:44px;min-width:68px;justify-content:center;white-space:normal}.pulaar-practice button:focus-visible{outline:2px solid currentColor;outline-offset:2px}.pulaar-practice .pulaar-status{margin:0;min-height:1.3em;font-size:.94rem}
 
+.pulaar-page{padding-block:1.25rem 3rem}.pulaar-hero{padding:clamp(1rem,4vw,2.3rem);border-radius:18px;background:#145346;color:#fff;margin-block:0 1.6rem}
+.pulaar-hero .pulaar-role{color:#def0e8}.pulaar-page .pulaar-hero h1{color:#fff;font-size:clamp(1.65rem,5vw,2.55rem);margin:.1rem 0 .45rem;line-height:1.4}.pulaar-hero p{margin:0 0 1rem;max-inline-size:45rem}
+.pulaar-hero .btn{background:#f4fbf7;color:#154f42;border-color:#f4fbf7;min-height:44px;white-space:normal}
+.pulaar-study{scroll-margin-top:.35rem;margin-block:0 1.8rem}.pulaar-study h2,.pulaar-study h3,.pulaar-study h4,.pulaar-study h5{line-height:1.5;margin:0}.pulaar-study>h3{margin-block:1rem .6rem}.pulaar-study>p{margin:.2rem 0 1rem;color:#465d54}
+.pulaar-exchanges,.pulaar-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}.pulaar-exchange,.pulaar-note-card{padding:clamp(.8rem,2.5vw,1.15rem);border:1px solid #d9e6df;border-radius:13px;background:#fff;min-inline-size:0}
+.pulaar-exchange h3,.pulaar-note-card h4{color:#145346;margin-block-end:.55rem}.pulaar-turns{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}.pulaar-turns>.pulaar-phrase{background:#f1f7f3;border-radius:9px;padding:.55rem .75rem;min-inline-size:0}
+.pulaar-phrase bdi,.pulaar-note-card>bdi{display:block;font:700 1rem/1.5 system-ui,sans-serif;text-align:start;overflow-wrap:anywhere}.pulaar-phrase .pulaar-gloss{display:block;margin-block-start:.12rem;font-size:.94rem}.pulaar-role{display:block;font-size:.79rem;font-weight:700;color:#376052}
+.pulaar-extras,.pulaar-time-part{margin-block-start:.65rem;border-block-start:1px solid #e2eae5;padding-block-start:.55rem}.pulaar-extras h4,.pulaar-time-part h5{font-size:.89rem;margin-block-end:.35rem}.pulaar-extras .pulaar-phrase+.pulaar-phrase,.pulaar-time-part .pulaar-phrase+.pulaar-phrase,.pulaar-note-card>.pulaar-phrase+.pulaar-phrase{margin-block-start:.5rem}
+.pulaar-note,.pulaar-unavailable{margin:.5rem 0 0;font-size:.83rem;color:#50675d}.pulaar-reference-list{list-style:none;margin:0;padding:0}.pulaar-reference-list li{padding:.55rem 0;border-block-start:1px solid #e2eae5}.pulaar-reference-list button{margin-block-start:.35rem;min-height:44px}
+.pulaar-page :is(a,button):focus-visible{outline:2px solid #a85716;outline-offset:3px}.pulaar-hero :is(a,button):focus-visible{outline-color:#ffd7a6}
+@media(min-width:640px){.pulaar-turns,.pulaar-cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
 /* ---- laws search (embedded) ---- */
 :root{--ink:#182622;--muted:#52645e;--hairline:#dbe5df;--accent:#165a4a;--accent-soft:#eff6f3;--paper:#f8f6f3;--card:#fff;--warn:#8a6d1f}
 *{box-sizing:border-box}
@@ -715,6 +727,7 @@ h1{margin:0 0 8px;font-size:1.7em}
 
   /* ---------- الروابط (hash) ---------- */
   var R = {
+    pulaar: function (anchor) { return "#institute/pulaar" + (anchor ? "/" + anchor : ""); },
     home: function () { return "#institute"; },
     section: function (n) { return "#institute/" + n; },
     subject: function (id, extra) { return "#institute/subject/" + id + (extra ? "/" + extra : ""); },
@@ -1001,43 +1014,138 @@ h1{margin:0 0 8px;font-size:1.7em}
   var PULAAR_SENTENCES = [["Binndoowo nana winnda nder karnal.","كاتب الضبط يكتب في السجل.","audio/pulaar-02/01.mp3"],["Ñaawoowo o noddi Seede.","القاضي ينادي الشاهد.","audio/pulaar-02/02.mp3"],["Awokaa o nana haalda e ñaawoowo.","المحامي يتكلم مع القاضي.","audio/pulaar-02/03.mp3"],["Doosiyee o nana dow taabal.","الملف على الطاولة.","audio/pulaar-02/04.mp3"],["Wullitaango ngo winndaama.","الشكوى مسجّلة.","audio/pulaar-02/05.mp3"]];
   var PULAAR_SENTENCES_TITLE = "استمع إلى الجمل التطبيقية";
 
-  function pulaarAudioBlock(passages, heading, intro) {
-    var title = el("h2", { id: "pulaar-audio-title", text: heading });
-    var list = el("ol"), audio = el("audio", { preload: "none" });
-    var status = el("p", { "class": "pulaar-status", role: "status", "aria-live": "polite" });
+  var PULAAR_DRAFT = {
+    intro: [
+      {"n":0,"title":"التحية","q":["Jam waali","صباح الخير."],"a":["Waalii e jam","أصبحت بخير."]},
+      {"n":1,"title":"الاسم","q":["Hol innde ma?","ما اسمك؟"],"a":["Inndam ko …","اسمي …"],"extra":[["Hol no mbiyetee-ɗa?","ماذا تُدعى؟"],["Mbiyeteemi ko…","أُدعى…"]],"note":"ضبط آخر السؤال البديل يحتاج مراجعة."},
+      {"n":2,"title":"الأصل","q":["Hol to ummiɗa?","من أين أنت؟"],"a":["Ummiimi ko …","أنا من …"],"extra":[["Hol to iwɗa?","من أين أتيت؟"]],"note":"تهجئة صيغة سؤال الأصل تحتاج مراجعة."},
+      {"n":3,"title":"السكن","q":["Hol to koɗ-ɗa?","أين تسكن؟"],"a":["Koɗ-mi ko …","أسكن في …"],"note":"تهجئة السؤال والجواب تحتاج مراجعة."},
+      {"n":4,"title":"العمل","q":["Hol golle ma?","ما هو عملك؟"],"a":["Ko mi jeeyoowo.","أنا تاجر."],"extra":[["Ko ngolloto-ɗa?","ما عملك؟"],["Gollam ko mi binndoowo.","عملي الكتابة / أنا كاتب."],["Jannginoowo","معلّم."]],"note":"تهجئة بعض صيغ سؤال العمل تحتاج مراجعة."},
+      {"n":5,"title":"بطاقة التعريف","q":["Hollam kartal ma dantitee!","أرني بطاقة تعريفك!"],"a":["Mi addaani.","لم أحضرها."],"note":"تهجئة dantitee وصيغة «ها هي» تحتاجان مراجعة؛ الرد المكتوب هنا يعني «لم أحضرها»."},
+      {"n":6,"title":"اللقب","q":["Hol yettoode ma?","ما هو لقبك؟"],"a":["Yettoodam …","لقبي هو …"]},
+      {"n":7,"title":"مكان الميلاد","q":["Hol to njibineɗa?","أين ولدت؟"],"a":["Njibinaami ko …","ولدت في …"],"note":"تهجئة فعل الولادة تحتاج مراجعة."},
+      {"n":8,"title":"تاريخ الميلاد","q":["Hol ñalawma njibineɗa?","متى ولدت؟"],"a":["Njibinaami ko …","ولدت في …"],"note":"تهجئة صيغة السؤال تحتاج مراجعة."}
+    ],
+    times: [
+      {"ar":"الصباح","pul":"Subaka","lines":[{"audience":"للفرد","q":["Jam waali","صباح الخير."],"a":["Waalii e jam","أصبحت بخير."],"m":["Mbar a waali e jam?","هل أصبحت بخير؟"]},{"audience":"للجماعة","q":["Jam mbaal-ɗon","صباح الخير لكم."],"a":["Mbaalii e jam","أصبحنا بخير."],"m":["Mbar on mbaali e jam?","هل أصبحتم بخير؟"]}]},
+      {"ar":"الضحى / أواخر الصباح","pul":"Mbeeta / Beetawe","lines":[{"audience":"للفرد","q":["Jam weeti","صباح الخير (في الضحى)."],"a":["Weetii e jam","نعم، بخير."],"m":["Mbar a weeti e jam?","هل أنت بخير هذا الضحى؟"]},{"audience":"للجماعة","q":["Jam mbeet-ɗon","صباح الخير لكم (في الضحى)."],"a":["Mbeetii e jam","نعم، نحن بخير."],"m":["Mbar on mbeeti e jam?","هل أنتم بخير هذا الضحى؟"]}],"note":"تهجئة عنوان الضحى تحتاج مراجعة."},
+      {"ar":"بعد الظهر","pul":"Kikiide","lines":[{"audience":"للفرد","q":["Jam ñalli","طاب نهارك."],"a":["Ñallii e jam","نهاري بخير."],"m":["Mbar a ñalli e jam?","هل تقضي نهارك بخير؟"]},{"audience":"للجماعة","q":["Jam ñalɗon","طاب نهاركم."],"a":["Ñallii e jam","نهارنا بخير."],"m":["Mbar on ñalli e jam?","هل تقضون نهاركم بخير؟"]}]},
+      {"ar":"المساء / الليل","pul":"Jamma","lines":[{"audience":"للفرد","q":["Jam hiiri","مساء الخير."],"a":["Hiirii e jam","أمسيت بخير."],"m":["Mbar a hiiri e jam?","هل أمسيت بخير؟"]},{"audience":"للجماعة","q":["Jam kiir-ɗon","مساء الخير لكم."],"a":["Kiirii e jam","أمسينا بخير."],"m":["Mbar on kiiri e jam?","هل أمسيتم بخير؟"]}]}
+    ],
+    general: [
+      {"title":"السؤال عن الحال · للفرد","q":["No mbaɗɗa?","كيف حالك؟"],"answers":[["Mawɗum","الحال بخير."],["Miɗo e jam","أنا بخير."]]},
+      {"title":"السؤال عن الحال · للجماعة","q":["No mbaɗɗon?","كيف حالكم؟"],"answers":[["Mawɗum","الحال بخير."],["Menen e jam","نحن بخير."]]},
+      {"title":"الاطمئنان · للفرد","q":["Ada selli?","هل أنت بخير؟"],"answers":[["Mawɗum","بخير."]]},
+      {"title":"الاطمئنان · للجماعة","q":["Oɗon celli?","هل أنتم بخير؟"],"answers":[["Mawɗum","بخير."]]},
+      {"title":"الأسرة","q":["No galle ma waɗi?","كيف حال أسرتك؟"],"answers":[["Mawɗum","بخير."]]},
+      {"title":"الذرية","q":["No besngu ma waɗi?","كيف حال ذريتك؟"],"answers":[["Mawɗum","بخير."]]},
+      {"title":"الصحة","q":["No mbaɗuɗa e banndu?","كيف حال صحتك؟"],"answers":[["Mawɗum","بخير."]],"note":"صيغة تحتاج مراجعة."},
+      {"title":"الأطفال","q":["No sukaaɓe ma mbaɗi?","كيف حال أطفالك؟"],"answers":[["Oɓen e jam","هم بخير."]],"note":"صيغة تحتاج مراجعة."},
+      {"title":"الأب أو الأم","q":["No (baaba / neene) ma waɗi?","كيف حال أبيك؟ / كيف حال أمك؟"],"answers":[["Oɓen e jam","هم بخير."]],"note":"صيغة تحتاج مراجعة."},
+      {"title":"التعب","q":["No mbaɗuɗa e tampere?","كيف حالك مع التعب؟"],"answers":[["Mawɗum","بخير."]],"note":"صيغة تحتاج مراجعة."}
+    ],
+    vocabulary: [
+      {"title":"التعارف والبيانات","words":[["Anndondirde","التعارف."],["innde / inndam","اسم / اسمي."],["yettoode / yettoodam","لقب / لقبي."],["ma","ـك (مثل «اسمك»)."],["kartal ma dantitee","بطاقة تعريفك؛ كتابة آخر كلمة تقريبية."],["Hollam","أرني."],["Mi addaani","لم أحضرها."],["Hol / Hol no / Hol to","ما؟ / كيف أو بأي اسم؟ / أين أو من أين؟ بحسب السؤال."],["ñalawma","اليوم، وفي سؤال الميلاد: متى؟"],["Deesamburu","ديسمبر؛ رسم الكلمة للمراجعة."]]},
+      {"title":"الأصل والسكن والعمل","words":[["umm(i)ɗa / ummiimi","أنت من… / أنا من…؛ تُراجع كتابة السؤال."],["iwɗa","أتيت أو أنت من…؛ في سؤال الأصل."],["koɗ-ɗa / koɗ-mi","تسكن / أسكن."],["golle / gollam","العمل / عملي."],["golal / liggey","صيغ مرتبطة بسؤال العمل؛ القراءة تقريبية."],["ngolloto-ɗa","تعمل؛ في سؤال العمل."],["jeeyoowo","تاجر."],["jannginoowo","معلّم."],["binndoowo","كاتب؛ وفي مصطلحات المحكمة: كاتب ضبط."],["njibineɗa / njibinaami","وُلدتَ / وُلدتُ؛ التهجئة تحتاج مراجعة."],["mi / ko","أنا / أداة في جواب التعريف، مثل «اسمي هو…»."]]},
+      {"title":"التحية والحال","words":[["Salminaango","التحية أو السلام."],["Subaka","الصباح."],["Mbeeta / Beetawe","الضحى أو أواخر الصباح."],["Kikiide","بعد الظهر."],["Jamma","المساء أو الليل."],["jam / e jam","سلام أو عافية / بخير."],["Mbar a / Mbar on","هل أنت…؟ / هل أنتم…؟ في أسئلة التحية."],["Mawɗum","بخير، في الرد القصير."],["Miɗo / Menen","أنا / نحن، في جواب الحال."],["selli / celli","بخير أو بصحة جيدة، في أسئلة الاطمئنان الواردة."],["waali / mbaali","أصبح؛ مع الفرد / الجماعة في التحية."],["weeti / mbeeti","قضى الضحى؛ مع الفرد / الجماعة في التحية."],["ñalli / ñalɗon","قضى النهار؛ صيغتا تحية بعد الظهر."],["hiiri / kiiri","أمسى؛ مع الفرد / الجماعة في التحية."]]},
+      {"title":"الأسرة والصحة","words":[["galle","الدار أو الأسرة؛ هنا الأسرة."],["besngu","الذرية، في سؤال الأسرة."],["sukaaɓe","الأطفال."],["baaba / neene","أب / أم."],["banndu","الجسم؛ في سؤال الصحة."],["tampere","التعب؛ الرسم للمراجعة."]]}
+    ]
+  };
+
+  function pulaarPlayer() {
+    var audio = el("audio", { preload: "none" });
     var current = null, sequence = 0;
-    function clear() {
-      if (current) {
-        current.button.textContent = "استمع";
-        current.button.setAttribute("aria-label", "استمع إلى " + current.label);
-        current = null;
-      }
+    function reset() {
+      if (!current) return;
+      current.button.textContent = "استمع";
+      current.button.setAttribute("aria-label", "استمع إلى " + current.label);
+      current = null;
     }
-    audio.addEventListener("ended", function () { clear(); });
-    function stopOnNavigation() { sequence++; audio.pause(); clear(); }
-    window.addEventListener("hashchange", stopOnNavigation, { once: true });
-    passages.forEach(function (row, index) {
-      var label = row[0];
-      var button = el("button", { "class": "btn btn-line", type: "button", "aria-label": "استمع إلى " + label, text: "استمع" });
+    audio.addEventListener("ended", reset);
+    window.addEventListener("hashchange", function () { sequence++; audio.pause(); reset(); }, { once: true });
+    function listen(row, status) {
+      var button = el("button", { "class": "btn btn-line", type: "button", "aria-label": "استمع إلى " + row[0], text: "استمع" });
       button.addEventListener("click", function () {
         var request = ++sequence, same = current && current.button === button;
-        audio.pause(); clear(); status.textContent = "";
+        audio.pause(); reset(); status.textContent = "";
         if (same) return;
-        current = { label: label, button: button };
+        current = { label: row[0], button: button };
         button.textContent = "أوقف";
-        button.setAttribute("aria-label", "أوقف " + label);
+        button.setAttribute("aria-label", "أوقف " + row[0]);
         audio.src = row[2];
         audio.play().catch(function () {
           if (request !== sequence) return;
-          clear(); status.textContent = "تعذّر تشغيل المقطع. تحقّق من الاتصال وحاول مرة أخرى.";
+          reset(); status.textContent = "تعذّر تشغيل المقطع. تحقّق من الاتصال وحاول مرة أخرى.";
         });
       });
-      list.appendChild(el("li", { "data-pulaar-index": index + 1 }, [
-        el("div", {}, [el("bdi", { lang: "ff", dir: "ltr", text: label }), el("span", { "class": "pulaar-gloss", text: row[1] })]), button
-      ]));
+      return button;
+    }
+    return { audio: audio, listen: listen };
+  }
+  function pulaarPhrase(pair, role) {
+    return el("div", { "class": "pulaar-phrase" }, [
+      role ? el("span", { "class": "pulaar-role", text: role }) : null,
+      el("bdi", { lang: "fuc", dir: "ltr", text: pair[0] }),
+      el("span", { "class": "pulaar-gloss", text: pair[1] })]);
+  }
+  function pulaarStatus() { return el("p", { "class": "pulaar-status", role: "status", "aria-live": "polite" }); }
+  function pulaarAudioBlock(passages, heading, intro, shared, id) {
+    var title = el("h2", { id: id || "pulaar-audio-title", text: heading });
+    var list = el("ol"), player = shared || pulaarPlayer(), status = pulaarStatus();
+    passages.forEach(function (row, index) {
+      list.appendChild(el("li", { "data-pulaar-index": index + 1 }, [pulaarPhrase(row), player.listen(row, status)]));
     });
     return el("section", { "class": "pulaar-practice", "aria-labelledby": title.id }, [title,
-      el("p", { text: intro }), list, status, audio]);
+      el("p", { text: intro }), list, status, shared ? null : player.audio]);
+  }
+  function renderPulaar() {
+    var data = PULAAR_DRAFT, player = pulaarPlayer(), status = pulaarStatus();
+    var title = "حوارات البولارية والاستماع";
+    setTitle(title);
+    var parts = [["pul-dialogue", "حوار الامتحان"], ["pul-review", "عبارات المراجعة"], ["pul-listening", "التسجيلات الأصلية"]];
+    function link(part) { return el("a", { "class": "btn btn-line", href: R.pulaar(part[0]), text: part[1] }); }
+    function note(text) { return text ? el("p", { "class": "pulaar-note", text: text }) : null; }
+    function unavailable() { return el("p", { "class": "pulaar-unavailable", text: "لا يتوفر تسجيل مطابق" }); }
+    function exchange(row) {
+      return el("article", { "class": "pulaar-exchange", "data-exchange": row.n }, [
+        el("h3", { text: row.n ? new Intl.NumberFormat("ar", { numberingSystem: "arab" }).format(row.n) + ". " + row.title : row.title }),
+        el("div", { "class": "pulaar-turns" }, [pulaarPhrase(row.q, "الممتحن"), pulaarPhrase(row.a, "المتدرّب")]),
+        row.extra ? el("div", { "class": "pulaar-extras" }, [el("h4", { text: "عبارات مرتبطة" })].concat(row.extra.map(function (p) { return pulaarPhrase(p); }))) : null,
+        note(row.note), unavailable()]);
+    }
+    var dialog = el("section", {"class":"pulaar-study", id: "pul-dialogue", "aria-labelledby":"pul-dialogue-title"}, [
+      el("h2", {id:"pul-dialogue-title", text:"حوار الامتحان الشفهي"}),
+      el("p", {text:"تحية ثم ثمانية أسئلة وأجوبتها بالترتيب. املأ الفراغات بإجابات خيالية للتدرّب. الحوار مكتوب فقط حالياً."}),
+      el("div", {"class":"pulaar-exchanges"}, data.intro.map(exchange))]);
+    var vocab = data.vocabulary.map(function (g) {
+      return el("section", {"class":"pulaar-note-card"}, [el("h4", {text:g.title}), el("ul", {"class":"pulaar-reference-list"}, g.words.map(function (w) {
+        var clip = w[0] === "binndoowo" ? PULAAR_AUDIO_FIRST[0] : null;
+        return el("li", {}, [pulaarPhrase(w), clip ? player.listen(clip, status) : unavailable()]);
+      }))]);
+    });
+    var review = el("section", {"class":"pulaar-study", id:"pul-review", "aria-labelledby":"pul-review-title"}, [
+      el("h2", {id:"pul-review-title",text:"عبارات المراجعة"}),
+      el("p", {text:"التحيّات والحال والأسرة، ثم معجم العبارات. لا توجد تسجيلات مطابقة لهذه الحوارات؛ يتوفر تسجيل كلمة واحدة في المعجم."}),
+      el("h3", {text:"تحيّات أوقات اليوم"}),
+      el("div", {"class":"pulaar-cards"}, data.times.map(function(t) { return el("article", {"class":"pulaar-note-card"}, [
+        el("h4", {text:t.ar}), el("bdi", {lang:"fuc",dir:"ltr",text:t.pul}), note(t.note)
+      ].concat(t.lines.map(function(l) { return el("div", {"class":"pulaar-time-part"}, [el("h5", {text:l.audience}), pulaarPhrase(l.q,"التحية"), pulaarPhrase(l.a,"الرد"), pulaarPhrase(l.m,"سؤال")]); }))); })),
+      el("h3", {text:"السؤال عن الحال والأسرة"}),
+      el("div", {"class":"pulaar-cards"}, data.general.map(function(g) { return el("article", {"class":"pulaar-note-card"}, [
+        el("h4", {text:g.title}), pulaarPhrase(g.q,"السؤال"), note(g.note)
+      ].concat(g.answers.map(function(a) { return pulaarPhrase(a,"ردّ"); }))); })),
+      el("h3", {text:"معجم التدريب"}), el("div", {"class":"pulaar-cards"}, vocab), status]);
+    var listening = el("section", {"class":"pulaar-study", id:"pul-listening", "aria-labelledby":"pul-listening-title"}, [
+      el("h2", {id:"pul-listening-title",text:"التسجيلات الأصلية"}),
+      el("p", {text:"هذه هي تسجيلات المحكمة المنشورة في الدروس. اضغط «استمع» بجوار الكلمة أو الجملة المطابقة."}),
+      pulaarAudioBlock(PULAAR_AUDIO_FIRST, "مصطلحات المحكمة", "١٦ مقطعاً", player, "pul-court-terms"),
+      pulaarAudioBlock(PULAAR_SENTENCES, "جمل المحكمة التطبيقية", "٥ مقاطع", player, "pul-court-sentences")]);
+    setView(el("div", {"class":"wrap pulaar-page"}, [
+      el("nav", {"class":"crumbs", "aria-label":"مسار التنقل"}, [el("a", {href:R.subject("s1-sub-06"), text:"مادة البولارية"}), txt(" › " + title)]),
+      el("div", {"class":"pulaar-hero"}, [el("span", {"class":"pulaar-role", text:"لغة البولارية · تدريب شفهي"}), el("h1", {text:title}),
+        el("p", {text:"اقرأ الحوار كاملاً مع معانيه بالعربية. واستمع إلى مصطلحات المحكمة وجملها من التسجيلات المنشورة."}),
+        el("nav", {"class":"pulaar-links", "aria-label":"أقسام تدريب البولارية"}, parts.map(link))]),
+      dialog, review, listening, player.audio]));
   }
 
   function renderSubject(id, target) {
@@ -1059,6 +1167,7 @@ h1{margin:0 0 8px;font-size:1.7em}
     wrap.appendChild(el("div", { "class": "stats", style: "gap:8px;display:flex;flex-wrap:wrap" }, chips));
     if (s.downloadPdf && document.getElementById("portal-pdfs")) wrap.appendChild(downloadBar(s));
     if (s.id === "s1-sub-06") wrap.appendChild(el("p", { "class": "pulaar-links" }, [
+      el("a", { "class": "btn btn-green", href: R.pulaar(), text: "حوارات البولارية والاستماع" }),
       el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_AUDIO_LESSON), text: "استمع إلى نطق مصطلحات المحكمة" }),
       el("a", { "class": "btn btn-line", href: R.lesson(PULAAR_SENTENCES_LESSON), text: PULAAR_SENTENCES_TITLE })]));
     if (Object.hasOwn(COURSE_VIDEO, s.id)) wrap.appendChild(courseVideoBlock(COURSE_VIDEO[s.id]));
@@ -1897,7 +2006,8 @@ function libraryEntries() {
     try {
       if (sec === "home") viewHome();
       else if (sec === "institute") {
-        if (kind === "subject") { renderSubject(p[2]); anchor = p[3]; }
+        if (kind === "pulaar") { renderPulaar(); anchor = p[2]; }
+        else if (kind === "subject") { renderSubject(p[2]); anchor = p[3]; }
         else if (kind === "lesson") { renderLesson(p[2], p[3] === "-" ? null : p[3]); anchor = p[4] != null ? "ln-" + p[4] : null; }
         else { viewInstitute(); if (kind === "subjects" || kind === "teachers" || kind === "timetable" || kind === "archive-subjects") anchor = kind; }
       }
@@ -1914,7 +2024,7 @@ function libraryEntries() {
     if (anchor) {
       /* انتظر رسم المحتوى ثم مرِّر */
       scrollToId(anchor);
-      if (sec === "institute" && !/^(subject|lesson)$/.test(kind || "")) setTimeout(function () { scrollToId(anchor); }, 60);
+      if (sec === "institute" && !/^(subject|lesson|pulaar)$/.test(kind || "")) setTimeout(function () { scrollToId(anchor); }, 60);
     } else window.scrollTo(0, 0);
     if (!first) main.focus({ preventScroll: true });
     first = false;
